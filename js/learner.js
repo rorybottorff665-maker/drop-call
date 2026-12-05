@@ -87,6 +87,49 @@
     exportText() {
       return JSON.stringify(read(), null, 2);
     },
+    chunksFromText(raw) {
+      const stripped = String(raw || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/^WEBVTT.*$/gim, "")
+        .replace(/^\d+\s*$/gm, "")
+        .replace(/\d{2}:\d{2}:\d{2}[.,]\d{3}\s+-->\s+\d{2}:\d{2}:\d{2}[.,]\d{3}/g, "")
+        .replace(/<[^>]+>/g, " ");
+      const blocks = stripped
+        .split(/\n\s*\n/)
+        .map((block) => block.replace(/\s+/g, " ").trim())
+        .filter((block) => block.length > 12);
+      const pieces = [];
+      blocks.forEach((block) => {
+        if (block.length <= 500) {
+          pieces.push(block);
+          return;
+        }
+        const sentences = block.split(/(?<=[.!?])\s+/);
+        let bucket = "";
+        sentences.forEach((sentence) => {
+          if ((bucket + " " + sentence).trim().length > 500 && bucket) {
+            pieces.push(bucket.trim());
+            bucket = sentence;
+          } else {
+            bucket = (bucket + " " + sentence).trim();
+          }
+        });
+        if (bucket) pieces.push(bucket.trim());
+      });
+      return pieces.slice(0, 30);
+    },
+    ingestText(raw, task, outcome) {
+      const pieces = this.chunksFromText(raw);
+      pieces.forEach((piece) => {
+        add({
+          task: task || BASELINE,
+          situation: piece.slice(0, 90),
+          lesson: piece,
+          outcome: outcome || "note",
+        });
+      });
+      return pieces.length;
+    },
     importText(text) {
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed)) throw new Error("File must be a list of lessons");

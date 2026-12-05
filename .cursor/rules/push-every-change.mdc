@@ -1,0 +1,13 @@
+---
+description: Commit and push every change in this project to GitHub
+alwaysApply: true
+---
+
+# Push every change
+
+After any change to this project, commit the relevant files and push to `origin` on `master` before finishing.
+
+- Include only this project's files. Do not commit secrets.
+- Use a short commit message that says why the change was made.
+- If the push is waiting on approval, ask for that approval and finish the push.
+- Lessons a person types into the coach stay in the browser. Do not commit browser storage or personal lesson dumps unless they explicitly ask to put that file in the repo.
