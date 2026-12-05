@@ -8,6 +8,8 @@ This page does not install the game, attach to it, read its memory, overlay it, 
 
 ## Run
 
-Double-click `Open Coach.bat`. It opens Hajin Coach in your browser. The game stays closed to this page.
+1. Unzip `Hajin-Coach.zip`, or use the `mw-dmz-assistant` folder.
+2. Double-click **Hajin Coach** on the desktop.
+3. The briefing opens in its own window. It does not attach to the game.
 
-See `USER-MANUAL.md` for how to fill it in, including a finished YouTube link or a gameplay video that stays on your PC.
+The briefing works offline. A YouTube guide inside the page still needs internet. See `USER-MANUAL.md` for how to fill it in, including a finished YouTube link or a gameplay video that stays on your PC.
