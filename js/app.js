@@ -25,7 +25,7 @@
   function renderLog() {
     const items = readLog();
     if (!items.length) {
-      logEl.innerHTML = '<p class="empty">Plans you save will show up here.</p>';
+      logEl.innerHTML = '<p class="empty">None yet.</p>';
       return;
     }
     logEl.innerHTML = items
@@ -65,128 +65,152 @@
     };
   }
 
-  function learnedCard(matches) {
-    if (!matches.length) {
-      return `<div class="card"><h3>From your lessons</h3><p>No saved lesson matches this brief yet.</p></div>`;
+  function speakLesson(lesson) {
+    if (!lesson) return "";
+    let text = "";
+    if (lesson.source === "moment" || lesson.source === "local-video") {
+      text = String(lesson.situation || "").trim();
     }
-    return `<div class="card"><h3>From your lessons</h3><ul>${matches
-      .map((row) => {
-        const mark = row.lesson.outcome === "failed" ? "Avoid: " : "";
-        return `<li>${escapeHtml(mark + row.lesson.lesson)} <span class="empty">(${escapeHtml(row.lesson.task)})</span></li>`;
-      })
+    if (!text) {
+      const raw = String(lesson.lesson || "").trim();
+      const parts = raw.split(" — ");
+      if (
+        (lesson.source === "youtube" || lesson.source === "moment" || lesson.source === "local-video") &&
+        parts.length > 1
+      ) {
+        text = parts.slice(1).join(" — ").trim();
+      } else {
+        text = raw;
+      }
+    }
+    if (!text || /^https?:\/\//i.test(text)) return "";
+    if (text.length > 220) text = text.slice(0, 217).trim() + "…";
+    if (lesson.outcome === "failed") return "Do not. " + text;
+    return text;
+  }
+
+  function raidLines(matches) {
+    const lines = [];
+    (matches || []).forEach((row) => {
+      const line = speakLesson(row.lesson);
+      if (!line || lines.indexOf(line) !== -1) return;
+      lines.push(line);
+    });
+    return lines.slice(0, 3);
+  }
+
+  function raidsBlock(lines) {
+    if (!lines.length) return "";
+    return `<div class="raids"><p class="kicker">From your last raids</p><ul class="raid-list">${lines
+      .map((line) => `<li><span>${escapeHtml(line)}</span></li>`)
       .join("")}</ul></div>`;
   }
 
-  function baselineLine(plan) {
-    const g = plan.guide;
-    if (!g) return `<p class="hint">${escapeHtml(plan.baseline || "")}</p>`;
-    return `<p class="hint">Baseline: ${escapeHtml(g.title)} by ${escapeHtml(g.by)}. <a class="lesson-link" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.url)}</a></p>`;
+  function listBlock(title, lines) {
+    const items = (lines || []).filter(Boolean).slice(0, 3);
+    if (!items.length) return "";
+    return `<article class="card"><h3>${escapeHtml(title)}</h3><ul>${items
+      .map((line) => `<li>${escapeHtml(line)}</li>`)
+      .join("")}</ul></article>`;
+  }
+
+  function bindBrief(text, summary) {
+    const save = document.getElementById("save-brief");
+    const copy = document.getElementById("copy-brief");
+    if (save) {
+      save.onclick = () => {
+        const items = readLog();
+        items.unshift({ time: new Date().toLocaleString(), summary });
+        writeLog(items);
+        renderLog();
+      };
+    }
+    if (copy) {
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          copy.textContent = "Copied";
+        } catch {
+          copy.textContent = "Copy blocked";
+        }
+      };
+    }
   }
 
   function renderCustom(input, matches) {
-    const lines = matches.filter((row) => row.lesson.outcome !== "failed").map((row) => row.lesson.lesson);
-    const avoid = matches.filter((row) => row.lesson.outcome === "failed").map((row) => row.lesson.lesson);
-    const actions = (lines.length ? lines : ["Feed a lesson for this task. The Hajin baseline stays saved and is not used here."]).slice(0, 3);
+    const lines = raidLines(matches);
+    output.classList.toggle("has-raids", lines.length > 0);
+    const orders = lines.length ? lines : ["No orders saved under this name yet."];
     output.innerHTML = `
-      <h2><span class="step-no">2</span>Your plan</h2>
-      <div class="kpis">
-        <div class="kpi"><span>Task</span><b>${escapeHtml(input.task)}</b></div>
-        <div class="kpi"><span>Lessons</span><b>${matches.length}</b></div>
-        <div class="kpi"><span>Baseline</span><b>mw4-dmz</b></div>
-        <div class="kpi"><span>Stance</span><b class="risk-mid">Your notes</b></div>
-      </div>
-      <div class="plan">
-        <div class="card"><h3>Next three actions</h3><ol>${actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ol></div>
-        <div class="card"><h3>Avoid</h3><p>${escapeHtml(avoid[0] || "No failed lesson matches this task.")}</p></div>
-        <p class="empty">Hajin rules stay on file as the baseline. This task uses only lessons you saved under ${escapeHtml(input.task)}.</p>
+      <div class="brief-grid">
+        <div>
+          <p class="kicker">Do this</p>
+          <h2 class="do-title">${escapeHtml(input.task)}</h2>
+          <ol class="orders">${orders.map((line) => `<li><span>${escapeHtml(line)}</span></li>`).join("")}</ol>
+          <p class="credit">This name uses only the notes you saved for it. Hajin stays on mw4-dmz.</p>
+          <div class="row-actions">
+            <button type="button" class="ghost" id="copy-brief">Copy orders</button>
+          </div>
+        </div>
       </div>`;
+    bindBrief(orders.map((line, i) => i + 1 + ". " + line).join("\n"), input.task + " — " + orders[0]);
   }
 
   function renderPlan(plan, input) {
     const riskClass =
       plan.risk.id === "high" ? "risk-high" : plan.risk.id === "mid" ? "risk-mid" : "risk-low";
+    const raids = raidLines(L().match(input, 12));
+    output.classList.toggle("has-raids", raids.length > 0);
+    const guide = plan.guide;
+    const credit = guide
+      ? `Field habits from <a href="${escapeHtml(guide.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.by)}’s public guide</a>. If your FOB numbers differ, trust the FOB.`
+      : escapeHtml(plan.baseline || "");
     output.innerHTML = `
-      <h2><span class="step-no">2</span>Your plan</h2>
-      <div class="kpis">
-        <div class="kpi"><span>Hajin</span><b>${escapeHtml(plan.zoneLabel)}</b></div>
-        <div class="kpi"><span>Wallet</span><b>${escapeHtml(plan.kpis.cash)}</b></div>
-        <div class="kpi"><span>Clock</span><b>${escapeHtml(plan.kpis.time)}</b></div>
-        <div class="kpi"><span>Stance</span><b class="${riskClass}">${escapeHtml(plan.risk.label)}</b></div>
-      </div>
-      ${baselineLine(plan)}
-      <div class="plan">
-        <div class="card">
-          <h3>Next three actions</h3>
-          <ol>${plan.actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ol>
+      <div class="brief-grid">
+        <div>
+          <p class="kicker">Do this</p>
+          <h2 class="do-title">${escapeHtml(plan.headline || plan.zoneLabel)}</h2>
+          ${raidsBlock(raids)}
+          <ol class="orders">${plan.actions.map((line) => `<li><span>${escapeHtml(line)}</span></li>`).join("")}</ol>
+          <p class="credit">${credit}</p>
+          <div class="row-actions">
+            <button type="button" class="ghost" id="copy-brief">Copy orders</button>
+            <button type="button" class="ghost" id="save-brief">Save after-action</button>
+          </div>
         </div>
-        <div class="card">
-          <h3>What a pro would do · ${escapeHtml(plan.phaseLabel)}</h3>
-          <ul>${plan.pro.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
+        <div class="side">
+          <div class="meta">
+            <div><span>Place</span><b>${escapeHtml(plan.zoneLabel)}</b></div>
+            <div><span>Cash</span><b>${escapeHtml(plan.kpis.cash)}</b></div>
+            <div><span>Clock</span><b>${escapeHtml(plan.kpis.time)}</b></div>
+            <div><span>Call</span><b class="${riskClass}">${escapeHtml(plan.risk.label)}</b></div>
+          </div>
+          ${listBlock("Grab", [plan.pro[0]].concat(plan.loot.slice(1, 3)))}
+          ${listBlock("Out", plan.extracts.slice(0, 2))}
+          ${listBlock("Do not", plan.avoid)}
+          ${listBlock("FOB", plan.fob.slice(0, 2))}
+          <article class="card"><h3>Kit</h3><p>${escapeHtml(plan.kit.primary)} ${escapeHtml(plan.kit.gear)}</p></article>
         </div>
-        <div class="card">
-          <h3>Skip this</h3>
-          <ul>${plan.avoid.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
-        </div>
-        <div class="card">
-          <h3>Money</h3>
-          <p>${escapeHtml(plan.money)}</p>
-          <p>${escapeHtml(plan.contracts)}</p>
-        </div>
-        <div class="card">
-          <h3>Loot path</h3>
-          <ul>${plan.loot.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
-          <p>Threat here: ${escapeHtml(plan.threat)}. You reported: ${escapeHtml(input.spawn || "no landmark")}.</p>
-        </div>
-        <div class="card">
-          <h3>Extract windows</h3>
-          <ol>${plan.extracts.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ol>
-        </div>
-        <div class="card">
-          <h3>Loadout desk (${escapeHtml(input.goal)})</h3>
-          <ul>
-            <li>Primary: ${escapeHtml(plan.kit.primary)}</li>
-            <li>Secondary: ${escapeHtml(plan.kit.secondary)}</li>
-            <li>Field: ${escapeHtml(plan.kit.gear)}</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Back at the FOB</h3>
-          <ul>${plan.fob.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
-        </div>
-        ${learnedCard(L().match(input, 5))}
-      </div>
-      <div class="actions">
-        <button type="button" class="primary" id="save-brief">Save after-action</button>
-        <button type="button" class="ghost" id="copy-brief">Copy plan</button>
-      </div>
-    `;
+      </div>`;
 
     const text = [
-      plan.baseline,
-      `${plan.mapLabel} / ${plan.zoneLabel} | ${plan.phaseLabel} | ${plan.risk.label} | ${plan.kpis.cash}`,
-      "Actions:",
-      ...plan.actions.map((a, i) => `${i + 1}. ${a}`),
-      "Pro:",
-      ...plan.pro.map((a) => "- " + a),
-      "Money: " + plan.money,
-    ].join("\n");
+      plan.headline,
+      raids.length ? "From your last raids:\n" + raids.map((line) => "- " + line).join("\n") : "",
+      ...plan.actions.map((line, i) => i + 1 + ". " + line),
+      plan.zoneLabel + " | " + plan.phaseLabel + " | " + plan.risk.label + " | " + plan.kpis.cash,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    bindBrief(text, `${plan.zoneLabel} ${plan.kpis.cash} — ${plan.actions[0]}`);
+  }
 
-    document.getElementById("save-brief").onclick = () => {
-      const items = readLog();
-      items.unshift({
-        time: new Date().toLocaleString(),
-        summary: `${plan.zoneLabel} ${plan.kpis.cash} — ${plan.actions[0]}`,
-      });
-      writeLog(items);
-      renderLog();
-    };
-    document.getElementById("copy-brief").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        /* ignore */
-      }
-    };
+  function paint() {
+    const input = formInput();
+    if (!L().isBaseline(input.task)) {
+      renderCustom(input, L().match(input, 12));
+      return;
+    }
+    renderPlan(window.planMatch(input), input);
   }
 
   function renderLessons() {
@@ -195,7 +219,7 @@
     const list = document.getElementById("task-list");
     list.innerHTML = ["mw4-dmz"].concat(names).map((name) => `<option value="${escapeHtml(name)}"></option>`).join("");
     if (!items.length) {
-      lessonEl.innerHTML = '<p class="empty">No lessons yet.</p>';
+      lessonEl.innerHTML = '<p class="empty">Nothing saved from a raid yet.</p>';
       return;
     }
     lessonEl.innerHTML = items
@@ -220,18 +244,19 @@
       button.onclick = () => {
         L().remove(button.getAttribute("data-id"));
         renderLessons();
+        paint();
       };
     });
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const input = formInput();
-    if (!L().isBaseline(input.task)) {
-      renderCustom(input, L().match(input, 5));
-      return;
-    }
-    renderPlan(window.planMatch(input), input);
+    paint();
+  });
+  form.addEventListener("input", paint);
+  form.addEventListener("change", paint);
+  form.addEventListener("reset", () => {
+    setTimeout(paint, 0);
   });
 
   recapForm.addEventListener("submit", (e) => {
@@ -251,6 +276,7 @@
       recapForm.querySelector('[name="recap"]').value = "";
     }
     renderLessons();
+    paint();
     if (!count) {
       lessonEl.insertAdjacentHTML("afterbegin", '<p class="empty">Nothing to save in that recap.</p>');
     }
@@ -461,6 +487,7 @@
     setNowPlaying(currentLabel);
     document.getElementById("youtube-url").value = "";
     renderLessons();
+    paint();
     setMediaStatus(
       title
         ? "Playing that video. Saved the title and the link. The file was not downloaded."
@@ -496,7 +523,8 @@
     setNowPlaying(file.name);
     document.getElementById("gameplay-note").value = "";
     renderLessons();
-    setMediaStatus("Playing that file on this PC. Saved the file name and your line. The video was not uploaded.");
+    paint();
+    setMediaStatus("Playing that file on this PC. Your line is in the briefing. The video was not uploaded.");
   });
 
   document.getElementById("moment-form").addEventListener("submit", (e) => {
@@ -517,7 +545,10 @@
     });
     document.getElementById("moment-note").value = "";
     renderLessons();
-    setMediaStatus(stamp ? "Saved this moment at " + stamp + "." : "Saved this moment. The player did not report a time.");
+    paint();
+    setMediaStatus(
+      (stamp ? "Saved this moment at " + stamp + ". " : "Saved this moment. ") + "In the briefing: " + sentence
+    );
   });
 
   window.addEventListener("pagehide", hideLocal);
@@ -528,6 +559,7 @@
     if (!file) return;
     const count = L().ingestText(await file.text(), form.task.value || "mw4-dmz", recapForm.outcome.value || "note");
     renderLessons();
+    paint();
     lessonEl.insertAdjacentHTML(
       "afterbegin",
       `<p class="empty">Saved ${count} notes from ${escapeHtml(file.name)}.</p>`
@@ -547,6 +579,7 @@
     teachForm.reset();
     teachForm.querySelector('[name="task"]').value = form.task.value || "mw4-dmz";
     renderLessons();
+    paint();
   });
 
   document.getElementById("export-lessons").onclick = () => {
@@ -564,6 +597,7 @@
     try {
       const count = L().importText(await file.text());
       renderLessons();
+      paint();
       lessonEl.insertAdjacentHTML("afterbegin", `<p class="empty">Added ${count} from ${escapeHtml(file.name)}.</p>`);
     } catch (err) {
       lessonEl.insertAdjacentHTML("afterbegin", `<p class="empty">Could not read that file. Use a JSON list of task, situation, and lesson.</p>`);
@@ -578,4 +612,5 @@
 
   renderLog();
   renderLessons();
+  paint();
 })();
