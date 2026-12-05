@@ -6,6 +6,6 @@ This does not install the game and does not attach to the client. Install and la
 
 ## Run
 
-Open `index.html`, or from this folder run a local server and visit `http://127.0.0.1:5173`.
+Double-click `Open Coach.bat`. It opens Hajin Coach in your browser. The game stays closed to this page.
 
 See `USER-MANUAL.md` for the field-by-field guide.

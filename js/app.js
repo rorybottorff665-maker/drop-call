@@ -1,6 +1,7 @@
 (function () {
   const form = document.getElementById("brief-form");
   const teachForm = document.getElementById("teach-form");
+  const recapForm = document.getElementById("recap-form");
   const output = document.getElementById("output");
   const logEl = document.getElementById("session-log");
   const lessonEl = document.getElementById("lesson-list");
@@ -24,7 +25,7 @@
   function renderLog() {
     const items = readLog();
     if (!items.length) {
-      logEl.innerHTML = '<p class="empty">No after-action notes yet. Generate a brief, then save it.</p>';
+      logEl.innerHTML = '<p class="empty">Plans you save will show up here.</p>';
       return;
     }
     logEl.innerHTML = items
@@ -202,6 +203,40 @@
       return;
     }
     renderPlan(window.planMatch(input), input);
+  });
+
+  recapForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(recapForm);
+    const task = form.task.value || "mw4-dmz";
+    const submitter = e.submitter && e.submitter.value;
+    let count = 0;
+    if (submitter === "quick") {
+      const quick = String(data.get("quick") || "").trim();
+      if (!quick) return;
+      L().add({ task, situation: quick.slice(0, 90), lesson: quick, outcome: "note" });
+      count = 1;
+      recapForm.querySelector('[name="quick"]').value = "";
+    } else {
+      count = L().ingestText(data.get("recap"), task, data.get("outcome"));
+      recapForm.querySelector('[name="recap"]').value = "";
+    }
+    renderLessons();
+    if (!count) {
+      lessonEl.insertAdjacentHTML("afterbegin", '<p class="empty">Nothing to save in that recap.</p>');
+    }
+  });
+
+  document.getElementById("recap-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const count = L().ingestText(await file.text(), form.task.value || "mw4-dmz", recapForm.outcome.value || "note");
+    renderLessons();
+    lessonEl.insertAdjacentHTML(
+      "afterbegin",
+      `<p class="empty">Saved ${count} notes from ${escapeHtml(file.name)}.</p>`
+    );
+    e.target.value = "";
   });
 
   teachForm.addEventListener("submit", (e) => {

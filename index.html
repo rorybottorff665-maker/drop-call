@@ -3,196 +3,200 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MW4 DMZ Assistant</title>
+    <title>Hajin Coach</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@400;550;650&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <strong>STANDALONE COACH</strong>
-        <span>MW4 Hajin Coach</span>
-      </div>
-      <p class="disclaimer">
-        Browser coach. Hajin is the built-in baseline. Lessons you type or import stay
-        in this browser and can cover other tasks. Nothing installs into or reads the game.
-      </p>
-    </header>
+    <div class="app">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">On this computer only</p>
+          <h1>Hajin Coach</h1>
+        </div>
+        <p class="lede">Tell it where you are. It tells you what to do next. It never opens or attaches to Call of Duty.</p>
+      </header>
 
-    <main class="layout">
-      <section class="panel">
-        <form id="brief-form" class="form">
-          <h2>Raid brief</h2>
-          <p class="empty">Type what you see. The coach only knows the baseline plus what you have taught it.</p>
-
-          <label>
-            Task
-            <input name="task" list="task-list" value="mw4-dmz" />
-            <span class="empty">mw4-dmz uses the Hajin baseline. Any other name uses only lessons for that task.</span>
-          </label>
-          <datalist id="task-list">
-            <option value="mw4-dmz"></option>
-          </datalist>
-
-          <label>
-            Hajin district
-            <select name="map">
-              <option value="imjin">Imjin Farmland</option>
-              <option value="prison">14th Political Prison</option>
-              <option value="airbase">Chang-san Air Base</option>
-              <option value="deadtown">Deadtown</option>
-              <option value="cheongun">Cheongun Village</option>
-              <option value="hospital">Mirae General Hospital</option>
-              <option value="array">Cheonwang Peak Array</option>
-              <option value="heights">Hajin River Heights</option>
-              <option value="mall">NuriGO Mall</option>
-              <option value="grid">The Grid</option>
-              <option value="wharf">Songdo Wharf</option>
-              <option value="stadium">Wolves Stadium</option>
-              <option value="reactor">Haneul Nuclear Reactor</option>
-            </select>
-          </label>
-
-          <div class="grid-2">
+      <div class="steps">
+        <section class="panel">
+          <form id="brief-form" class="form">
+            <h2><span class="step-no">1</span>Where are you?</h2>
             <label>
-              Squad
-              <select name="squad">
-                <option value="solo">Solo</option>
-                <option value="duo">Duo</option>
-                <option value="trio" selected>Trio</option>
+              Place in Hajin
+              <select name="map">
+                <option value="imjin">Imjin Farmland — quiet</option>
+                <option value="cheongun">Cheongun Village</option>
+                <option value="hospital">Mirae Hospital</option>
+                <option value="mall">NuriGO Mall</option>
+                <option value="reactor">Nuclear reactor</option>
+                <option value="airbase">Air base</option>
+                <option value="prison">Prison</option>
+                <option value="grid">The Grid</option>
+                <option value="wharf">Songdo Wharf</option>
+                <option value="stadium">Wolves Stadium</option>
+                <option value="deadtown">Deadtown</option>
+                <option value="array">Peak Array</option>
+                <option value="heights">River Heights</option>
               </select>
             </label>
-            <label>
-              Goal
-              <select name="goal">
-                <option value="money">Money / wallet</option>
-                <option value="loot">Loot / keys</option>
-                <option value="pvp">Fight operators</option>
-              </select>
-            </label>
-          </div>
-
-          <label>
-            Spawn / last POI
-            <input name="spawn" placeholder="e.g. NuriGO underground, reactor gate" />
-          </label>
-
-          <div class="grid-2">
-            <label>
-              Cash on you
-              <input name="cash" type="number" min="0" step="1000" value="12000" />
-            </label>
-            <label>
-              Minutes left (guess)
-              <input name="minutes" type="number" min="1" max="30" value="18" />
-            </label>
-          </div>
-
-          <div class="grid-2">
-            <label>
-              Backpack
-              <select name="backpack">
-                <option value="basic">Basic (8 slots)</option>
-                <option value="medium" selected>Medium</option>
-                <option value="large">Large</option>
-              </select>
-            </label>
-            <label>
-              Plate carrier
-              <select name="plates">
-                <option value="none">No carrier</option>
-                <option value="common">Common</option>
-                <option value="rare" selected>Rare</option>
-                <option value="epic">Epic</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="checks">
-            <label><input type="checkbox" name="selfRevive" /> Self-revive kit</label>
-            <label><input type="checkbox" name="hunt" /> Operators hunting you</label>
-          </div>
-
-          <div>
-            <span class="empty">What you are doing</span>
-            <div class="checks">
-              <label><input type="checkbox" name="contract" value="dynamic" /> Dynamic Op</label>
-              <label><input type="checkbox" name="contract" value="side" /> Side Op</label>
-              <label><input type="checkbox" name="contract" value="order" /> DMZ Order</label>
-              <label><input type="checkbox" name="contract" value="lieutenant" /> Lieutenant</label>
-              <label><input type="checkbox" name="contract" value="hunt" /> Hunt Operators</label>
+            <div class="grid-2">
+              <label>
+                I want to
+                <select name="goal">
+                  <option value="money">Make money</option>
+                  <option value="loot">Find loot</option>
+                  <option value="pvp">Fight players</option>
+                </select>
+              </label>
+              <label>
+                Cash I am carrying
+                <input name="cash" type="number" min="0" step="1000" value="0" />
+              </label>
             </div>
-          </div>
+            <div class="grid-2">
+              <label>
+                Minutes left
+                <input name="minutes" type="number" min="1" max="40" value="15" />
+              </label>
+              <label>
+                Armor
+                <select name="plates">
+                  <option value="none">None</option>
+                  <option value="common">Weak</option>
+                  <option value="rare" selected>Okay</option>
+                  <option value="epic">Strong</option>
+                </select>
+              </label>
+            </div>
+            <div class="choices">
+              <label><input type="checkbox" name="hunt" /> Someone is hunting me</label>
+              <label><input type="checkbox" name="selfRevive" /> I have a self-revive</label>
+            </div>
+            <button class="primary" type="submit">Tell me what to do</button>
 
-          <label>
-            Extra notes
-            <textarea name="notes" placeholder="Gas mask, dog tag, key in secure slot…"></textarea>
-          </label>
-
-          <div class="actions">
-            <button class="primary" type="submit">Generate plan</button>
-            <button class="ghost" type="reset">Reset</button>
-          </div>
-        </form>
-        <form id="teach-form" class="form">
-          <h2>Teach a lesson</h2>
-          <p class="empty">Stays on this computer. Use task mw4-dmz for Hajin notes, or a new task name for anything else.</p>
-          <label>
-            Task
-            <input name="task" value="mw4-dmz" />
-          </label>
-          <label>
-            Situation
-            <input name="situation" placeholder="Reactor, no mask, 12k cash" required />
-          </label>
-          <label>
-            Remember this
-            <textarea name="lesson" placeholder="Grab the durable mask by the gate before the Dynamic Op" required></textarea>
-          </label>
-          <label>
-            How it turned out
-            <select name="outcome">
-              <option value="worked">Worked</option>
-              <option value="failed">Failed</option>
-              <option value="note">Note</option>
-            </select>
-          </label>
-          <div class="actions">
-            <button class="primary" type="submit">Save lesson</button>
-            <button class="ghost" type="button" id="export-lessons">Download lessons</button>
-          </div>
-          <label>
-            Feed a lessons file
-            <input id="import-lessons" type="file" accept="application/json,.json" />
-          </label>
-          <div id="lesson-list" class="log-list"></div>
-        </form>
-      </section>
-
-      <div>
-        <section class="panel output" id="output">
-          <h2>Match plan</h2>
-          <p class="empty">
-            Fill the brief and generate a plan. Keep the game on one screen and this coach
-            on another — never overlay or inject.
-          </p>
+            <details>
+              <summary>More choices</summary>
+              <div class="stack" style="margin-top: 0.8rem">
+                <label>
+                  Task name
+                  <input name="task" list="task-list" value="mw4-dmz" />
+                  <span class="hint">Leave this as mw4-dmz for Hajin. Type another name only if you are teaching a different job.</span>
+                </label>
+                <datalist id="task-list"><option value="mw4-dmz"></option></datalist>
+                <div class="grid-2">
+                  <label>
+                    Squad
+                    <select name="squad">
+                      <option value="solo">Just me</option>
+                      <option value="duo">Two of us</option>
+                      <option value="trio" selected>Three of us</option>
+                    </select>
+                  </label>
+                  <label>
+                    Backpack
+                    <select name="backpack">
+                      <option value="basic">Small</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="large">Big</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Landmark
+                  <input name="spawn" placeholder="reactor gate, mall basement…" />
+                </label>
+                <div class="choices">
+                  <label><input type="checkbox" name="contract" value="dynamic" /> Money job</label>
+                  <label><input type="checkbox" name="contract" value="side" /> Small job</label>
+                  <label><input type="checkbox" name="contract" value="order" /> Story job</label>
+                  <label><input type="checkbox" name="contract" value="lieutenant" /> Boss</label>
+                  <label><input type="checkbox" name="contract" value="hunt" /> Hunting players</label>
+                </div>
+                <label>
+                  Anything else
+                  <textarea name="notes" placeholder="No gas mask, holding a key…"></textarea>
+                </label>
+                <button class="ghost" type="reset">Clear this form</button>
+              </div>
+            </details>
+          </form>
         </section>
-        <section class="panel output" style="margin-top: 1.1rem">
-          <h2>Session log</h2>
-          <div id="session-log" class="log-list"></div>
-          <button type="button" class="ghost" id="clear-log">Clear log</button>
+
+        <section class="panel output" id="output">
+          <h2><span class="step-no">2</span>Your plan</h2>
+          <p class="hint">Fill step 1, then press the black button. Do this between fights, on a second screen.</p>
+        </section>
+
+        <section class="panel">
+          <form id="recap-form" class="form">
+            <h2><span class="step-no">3</span>After you get out</h2>
+            <p class="hint">One sentence is enough. The coach remembers it on this PC for next time. It does not watch the game.</p>
+            <label>
+              What happened?
+              <input name="quick" placeholder="Died at the reactor. I had no mask." />
+            </label>
+            <button class="primary" type="submit" name="mode" value="quick">Remember this</button>
+            <details>
+              <summary>Paste a longer story or a finished recording</summary>
+              <div class="stack" style="margin-top: 0.8rem">
+                <label>
+                  Story
+                  <textarea name="recap" placeholder="Write it after the match, or paste captions from a recording you already finished."></textarea>
+                </label>
+                <label>
+                  How did it go?
+                  <select name="outcome">
+                    <option value="note">Just a note</option>
+                    <option value="worked">It worked</option>
+                    <option value="failed">It failed</option>
+                  </select>
+                </label>
+                <button class="ghost" type="submit" name="mode" value="recap">Save the story</button>
+                <label>
+                  Or choose a text file
+                  <input id="recap-file" type="file" accept=".txt,.md,.srt,.vtt,text/plain" />
+                </label>
+              </div>
+            </details>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>What it already knows</h2>
+          <div id="lesson-list" class="log-list"></div>
+          <div id="session-log" class="log-list" style="margin-top: 0.6rem"></div>
+          <div class="actions" style="margin-top: 0.7rem">
+            <button type="button" class="ghost" id="clear-log">Clear old plans</button>
+          </div>
+          <details style="margin-top: 0.8rem">
+            <summary>Save a careful lesson, or move notes to another PC</summary>
+            <form id="teach-form" class="form" style="margin-top: 0.8rem">
+              <label>Task <input name="task" value="mw4-dmz" /></label>
+              <label>When <input name="situation" placeholder="At the reactor with no mask" required /></label>
+              <label>Remember <textarea name="lesson" required placeholder="Get a mask before you go in"></textarea></label>
+              <label>
+                Result
+                <select name="outcome">
+                  <option value="worked">It worked</option>
+                  <option value="failed">It failed</option>
+                  <option value="note">Just a note</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button class="primary" type="submit">Save lesson</button>
+                <button class="ghost" type="button" id="export-lessons">Download my notes</button>
+              </div>
+              <label>Bring notes back <input id="import-lessons" type="file" accept="application/json,.json" /></label>
+            </form>
+          </details>
         </section>
       </div>
-    </main>
-
-    <script src="js/knowledge.js?v=learn"></script>
-    <script src="js/planner.js?v=learn"></script>
-    <script src="js/learner.js?v=learn"></script>
-    <script src="js/app.js?v=learn"></script>
+    </div>
+    <script src="js/knowledge.js?v=pretty"></script>
+    <script src="js/planner.js?v=pretty"></script>
+    <script src="js/learner.js?v=pretty"></script>
+    <script src="js/app.js?v=pretty"></script>
   </body>
 </html>

@@ -6,9 +6,9 @@ It does not install Call of Duty and it does not connect to the game. Install Mo
 
 ## Open it
 
-Double-click `index.html` in `C:\Users\Donald Duck\mw-dmz-assistant`.
+Double-click `Open Coach.bat` in `C:\Users\Donald Duck\mw-dmz-assistant`.
 
-Keep the game on one screen and this page on the other.
+The page has three steps: where you are, your plan, and what happened after you get out. Extra choices sit under **More choices**. Keep the game on one screen and this page on the other.
 
 ## Fill the brief
 
@@ -40,6 +40,16 @@ Click **Generate plan**.
 - **Back at the FOB.** Upgrade the Bank before a big sale, stash ingredients, and keep a mule operator for keys.
 
 Click **Generate plan** again when the district, hunt, plates, or timer changes.
+
+## After the raid
+
+Use this between deployments, not while you are shooting.
+
+- **Quick note** is one sentence. It is saved under the task name at the top of the brief.
+- **Save recap** turns a pasted write-up into notes, one paragraph each.
+- A `.txt`, `.srt`, or `.vtt` file is the same thing if it came from a recording you already finished.
+
+Record with your own recorder if you want a film of the raid. Bring the transcript here after you leave the match. Do not point this page at a live stream or at the game window. It does not watch the screen.
 
 ## Teach it
 
