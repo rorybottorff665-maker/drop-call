@@ -4,3 +4,9 @@ Thumbs.db
 .env
 .env.*
 node_modules/
+mw4-lessons.json
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi

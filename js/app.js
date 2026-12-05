@@ -111,6 +111,15 @@
           <ol>${plan.actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ol>
         </div>
         <div class="card">
+          <h3>What a pro would do · ${escapeHtml(plan.phaseLabel)}</h3>
+          <ul>${plan.pro.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
+          <p class="empty">${escapeHtml(plan.baseline)}</p>
+        </div>
+        <div class="card">
+          <h3>Skip this</h3>
+          <ul>${plan.avoid.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
+        </div>
+        <div class="card">
           <h3>Money</h3>
           <p>${escapeHtml(plan.money)}</p>
           <p>${escapeHtml(plan.contracts)}</p>
@@ -145,9 +154,11 @@
     `;
 
     const text = [
-      `${plan.mapLabel} / ${plan.zoneLabel} | ${plan.risk.label} | ${plan.kpis.cash}`,
+      `${plan.mapLabel} / ${plan.zoneLabel} | ${plan.phaseLabel} | ${plan.risk.label} | ${plan.kpis.cash}`,
       "Actions:",
       ...plan.actions.map((a, i) => `${i + 1}. ${a}`),
+      "Pro:",
+      ...plan.pro.map((a) => "- " + a),
       "Money: " + plan.money,
     ].join("\n");
 
@@ -179,13 +190,22 @@
       return;
     }
     lessonEl.innerHTML = items
-      .map(
-        (item) => `<div class="lesson">
+      .map((item) => {
+        const link = L().safeLink(item.link);
+        const linkHtml = link
+          ? `<a class="lesson-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link)}</a>`
+          : "";
+        const fileHtml = item.fileName
+          ? `<span class="empty">File on this PC: ${escapeHtml(item.fileName)}</span>`
+          : "";
+        return `<div class="lesson">
           <b>${escapeHtml(item.task)} · ${escapeHtml(item.outcome)}</b>
           <span>${escapeHtml(item.lesson)}</span>
+          ${linkHtml}
+          ${fileHtml}
           <button type="button" class="ghost" data-id="${escapeHtml(item.id)}">Delete</button>
-        </div>`
-      )
+        </div>`;
+      })
       .join("");
     lessonEl.querySelectorAll("button[data-id]").forEach((button) => {
       button.onclick = () => {
@@ -225,6 +245,87 @@
     if (!count) {
       lessonEl.insertAdjacentHTML("afterbegin", '<p class="empty">Nothing to save in that recap.</p>');
     }
+  });
+
+  function outcomeNow() {
+    const pick = recapForm.querySelector('[name="outcome"]');
+    return (pick && pick.value) || "note";
+  }
+
+  function taskNow() {
+    return form.task.value || "mw4-dmz";
+  }
+
+  function setMediaStatus(text) {
+    const el = document.getElementById("media-status");
+    if (el) el.textContent = text;
+  }
+
+  document.getElementById("save-youtube").addEventListener("click", async () => {
+    const raw = document.getElementById("youtube-url").value;
+    const note = document.getElementById("youtube-note").value.trim();
+    const link = L().safeLink(raw);
+    if (!link) {
+      setMediaStatus("Paste a youtube.com or youtu.be link.");
+      return;
+    }
+    const button = document.getElementById("save-youtube");
+    button.disabled = true;
+    let title = "";
+    try {
+      const endpoint = "https://www.youtube.com/oembed?url=" + encodeURIComponent(link) + "&format=json";
+      const response = await fetch(endpoint);
+      if (!response.ok) throw new Error("oembed");
+      const data = await response.json();
+      title = String(data.title || "").trim();
+    } catch {
+      title = "";
+    }
+    button.disabled = false;
+    if (!title && !note) {
+      setMediaStatus("Could not read a title. Type one line about what to learn, then save again. The video is not downloaded.");
+      return;
+    }
+    const lesson = [title || "YouTube lesson", note].filter(Boolean).join(" — ");
+    L().add({
+      task: taskNow(),
+      situation: title || link,
+      lesson,
+      outcome: outcomeNow(),
+      source: "youtube",
+      link,
+    });
+    document.getElementById("youtube-url").value = "";
+    document.getElementById("youtube-note").value = "";
+    renderLessons();
+    setMediaStatus(title ? "Saved the title and the link. The video stays on YouTube." : "Saved the link and your note. The video was not downloaded.");
+  });
+
+  document.getElementById("save-gameplay").addEventListener("click", () => {
+    const picker = document.getElementById("gameplay-file");
+    const file = picker.files && picker.files[0];
+    const note = document.getElementById("gameplay-note").value.trim();
+    if (!file) {
+      setMediaStatus("Choose a finished recording on this PC.");
+      return;
+    }
+    if (!note) {
+      setMediaStatus("Type one line: what should you learn from this video?");
+      return;
+    }
+    const fileName = file.name;
+    L().add({
+      task: taskNow(),
+      situation: fileName,
+      lesson: fileName + " — " + note,
+      outcome: outcomeNow(),
+      source: "local-video",
+      fileName,
+    });
+    picker.value = "";
+    document.getElementById("gameplay-note").value = "";
+    renderLessons();
+    setMediaStatus("Saved the file name and your note. The video stayed on this PC and was not read.");
   });
 
   document.getElementById("recap-file").addEventListener("change", async (e) => {

@@ -235,6 +235,11 @@ summary {
 }
 .lesson { display: grid; gap: 0.2rem; }
 .lesson b { color: var(--ink); }
+.lesson-link {
+  color: var(--gold);
+  font-weight: 550;
+  word-break: break-all;
+}
 .empty { color: var(--muted); font-weight: 450; }
 
 @media (max-width: 760px) {

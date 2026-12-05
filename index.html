@@ -139,8 +139,28 @@
             </label>
             <button class="primary" type="submit" name="mode" value="quick">Remember this</button>
             <details>
-              <summary>Paste a longer story or a finished recording</summary>
+              <summary>YouTube, a finished recording, or a longer story</summary>
               <div class="stack" style="margin-top: 0.8rem">
+                <p class="hint">Finished media only. This page does not watch the live game, a live stream, or play the file.</p>
+                <label>
+                  YouTube link
+                  <input id="youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=…" />
+                </label>
+                <label>
+                  What should I learn from it?
+                  <input id="youtube-note" placeholder="Needed if the title cannot be fetched" />
+                </label>
+                <button class="ghost" type="button" id="save-youtube">Save the YouTube link</button>
+                <label>
+                  My gameplay video
+                  <input id="gameplay-file" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.avi" />
+                </label>
+                <label>
+                  What should I learn from this?
+                  <input id="gameplay-note" placeholder="One line. Required. The file stays on this PC." />
+                </label>
+                <button class="ghost" type="button" id="save-gameplay">Save the video note</button>
+                <p id="media-status" class="hint"></p>
                 <label>
                   Story
                   <textarea name="recap" placeholder="Write it after the match, or paste captions from a recording you already finished."></textarea>
@@ -194,9 +214,9 @@
         </section>
       </div>
     </div>
-    <script src="js/knowledge.js?v=pretty"></script>
-    <script src="js/planner.js?v=pretty"></script>
-    <script src="js/learner.js?v=pretty"></script>
-    <script src="js/app.js?v=pretty"></script>
+    <script src="js/knowledge.js?v=pro2"></script>
+    <script src="js/planner.js?v=pro2"></script>
+    <script src="js/learner.js?v=pro2"></script>
+    <script src="js/app.js?v=pro2"></script>
   </body>
 </html>

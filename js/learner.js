@@ -56,6 +56,9 @@
       situation: String(lesson.situation || "").trim(),
       lesson: String(lesson.lesson || "").trim(),
       outcome: lesson.outcome || "note",
+      source: String(lesson.source || "").trim(),
+      link: String(lesson.link || "").trim(),
+      fileName: String(lesson.fileName || "").trim(),
     });
     write(items);
     return items[0];
@@ -73,6 +76,21 @@
       .slice(0, limit || 5);
   }
 
+  function safeLink(raw) {
+    try {
+      const url = new URL(String(raw || "").trim());
+      const host = url.hostname.replace(/^www\./, "");
+      const youtube = host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com");
+      if ((url.protocol === "https:" || url.protocol === "http:") && youtube) {
+        url.protocol = "https:";
+        return url.toString();
+      }
+    } catch {
+      /* not a url */
+    }
+    return "";
+  }
+
   function isBaseline(task) {
     return !task || String(task).trim().toLowerCase() === BASELINE;
   }
@@ -84,6 +102,7 @@
     remove,
     match,
     isBaseline,
+    safeLink,
     exportText() {
       return JSON.stringify(read(), null, 2);
     },
@@ -142,6 +161,9 @@
           situation: String(row.situation || "").trim(),
           lesson: String(row.lesson || "").trim(),
           outcome: ["worked", "failed", "note"].includes(row.outcome) ? row.outcome : "note",
+          source: String(row.source || "").trim(),
+          link: safeLink(row.link),
+          fileName: String(row.fileName || "").trim(),
         }));
       write(clean.concat(read()).slice(0, 200));
       return clean.length;
