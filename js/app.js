@@ -336,20 +336,6 @@
     }
   }
 
-  function markPlaying(id) {
-    const watch = document.getElementById("watch");
-    if (watch && id) watch.dataset.playing = id;
-  }
-
-  function playingId() {
-    try {
-      const data = ytPlayer && ytPlayer.getVideoData && ytPlayer.getVideoData();
-      return (data && data.video_id) || "";
-    } catch {
-      return "";
-    }
-  }
-
   function showYoutube(id) {
     hideLocal();
     showing = "youtube";
@@ -358,15 +344,9 @@
     if (frame) frame.hidden = false;
     if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
       ytPlayer.loadVideoById(id);
-      markPlaying(id);
-      window.setTimeout(() => {
-        const watch = document.getElementById("watch");
-        if (watch) watch.dataset.confirmed = playingId();
-      }, 600);
       return;
     }
     if (frame) frame.src = embedSrc(id);
-    markPlaying(id);
   }
 
   function playLocal(file) {
@@ -413,9 +393,7 @@
         onReady: () => {
           ytReady = true;
           if (!pendingId || showing !== "youtube" || !ytPlayer.loadVideoById) return;
-          const id = pendingId;
-          ytPlayer.loadVideoById(id);
-          markPlaying(id);
+          ytPlayer.loadVideoById(pendingId);
         },
       },
     });
