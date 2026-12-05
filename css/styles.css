@@ -185,6 +185,28 @@ summary {
 
 .hint { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 450; }
 
+.player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1c1914;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.player-frame iframe,
+.player-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #1c1914;
+}
+
+#watch { display: grid; gap: 0.75rem; }
+#watch h2 { margin-bottom: 0; }
+
 .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

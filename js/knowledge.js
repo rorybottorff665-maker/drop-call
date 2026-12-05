@@ -3,7 +3,13 @@ window.DMZ_KNOWLEDGE = {
   game: "Modern Warfare 4 DMZ",
   mapLabel: "Hajin Exclusion Zone",
   baseline:
-    "Baseline from the October 2026 Call of Duty Hajin tour, plus launch-window notes from JGOD and IceManIsaac. Seasons add places and bosses. Check the numbers in your own FOB.",
+    "Baseline: MW4 DMZ: ULTIMATE Beginners Guide to Get BETTER! (Best Tips & Tricks for DMZ) by Expel. https://www.youtube.com/watch?v=eDXHxdwg_24",
+  guideHabits: {
+    gear: "Gear up at the FOB before a hard zone.",
+    money: "Take one money job.",
+    pocket: "Put rare loot in a secure pocket.",
+    leave: "Leave when the storm closes.",
+  },
   extracts: [
     "Pick the closest green-smoke exfil and a backup before you call. Flares are loud and easy to camp",
     "Call the twin-rotor heli from cover, then hold the pad. Pressure goes up while you wait",
@@ -194,7 +200,7 @@ window.DMZ_KNOWLEDGE = {
       title: "MW4 DMZ: ULTIMATE Beginners Guide to Get BETTER! (Best Tips & Tricks for DMZ)",
       by: "Expel",
       url: "https://www.youtube.com/watch?v=eDXHxdwg_24",
-      note: "Hajin DMZ guide for beginners. The public description says to find better loot and guns so you can survive the AI and other players. Its chapters walk through how DMZ works, the FOB, orders, traits, better weapons, finding a Lieutenant and a boss, getting better, and leveling. No payout numbers from this video are stored here. Separate Warzone loadout videos are not used.",
+      note: "Public title and author are from YouTube oEmbed. The basic plan starts from four habits in this guide: gear at the FOB before a hard zone, one money job, a secure pocket for rare loot, and leave when the storm closes.",
     },
   ],
 };

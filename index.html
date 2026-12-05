@@ -139,28 +139,9 @@
             </label>
             <button class="primary" type="submit" name="mode" value="quick">Remember this</button>
             <details>
-              <summary>YouTube, a finished recording, or a longer story</summary>
+              <summary>A longer story</summary>
               <div class="stack" style="margin-top: 0.8rem">
-                <p class="hint">Finished media only. This page does not watch the live game, a live stream, or play the file.</p>
-                <label>
-                  YouTube link
-                  <input id="youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=…" />
-                </label>
-                <label>
-                  What should I learn from it?
-                  <input id="youtube-note" placeholder="Needed if the title cannot be fetched" />
-                </label>
-                <button class="ghost" type="button" id="save-youtube">Save the YouTube link</button>
-                <label>
-                  My gameplay video
-                  <input id="gameplay-file" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.avi" />
-                </label>
-                <label>
-                  What should I learn from this?
-                  <input id="gameplay-note" placeholder="One line. Required. The file stays on this PC." />
-                </label>
-                <button class="ghost" type="button" id="save-gameplay">Save the video note</button>
-                <p id="media-status" class="hint"></p>
+                <p class="hint">Write this after the match. Videos play under Watch the guide. This page does not watch the live game or a live stream.</p>
                 <label>
                   Story
                   <textarea name="recap" placeholder="Write it after the match, or paste captions from a recording you already finished."></textarea>
@@ -181,6 +162,49 @@
               </div>
             </details>
           </form>
+        </section>
+
+        <section class="panel" id="watch">
+          <h2>Watch the guide</h2>
+          <p class="hint">Finished videos only. If the browser blocks captions, the coach does not invent them. Pause and press Save this moment.</p>
+          <div class="player-frame">
+            <iframe
+              id="guide-frame"
+              title="Expel MW4 DMZ beginners guide"
+              src="https://www.youtube-nocookie.com/embed/eDXHxdwg_24?enablejsapi=1&rel=0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+            <video id="local-player" controls playsinline hidden></video>
+          </div>
+          <p id="now-playing" class="hint">Now playing: Expel’s MW4 DMZ beginners guide.</p>
+          <form id="youtube-form" class="stack">
+            <label>
+              Another YouTube link
+              <input id="youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=…" />
+            </label>
+            <button class="ghost" type="submit">Play this link</button>
+          </form>
+          <form id="gameplay-form" class="stack">
+            <label>
+              My finished gameplay video
+              <input id="gameplay-file" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.avi" required />
+            </label>
+            <label>
+              What should the coach remember?
+              <input id="gameplay-note" required placeholder="Died at the reactor. I had no mask." />
+            </label>
+            <button class="ghost" type="submit">Play this video</button>
+          </form>
+          <form id="moment-form" class="stack">
+            <label>
+              Save this moment
+              <input id="moment-note" required placeholder="This is where I should have left" />
+            </label>
+            <button class="primary" type="submit">Save this moment</button>
+          </form>
+          <p id="media-status" class="hint"></p>
         </section>
 
         <section class="panel">
@@ -214,9 +238,9 @@
         </section>
       </div>
     </div>
-    <script src="js/knowledge.js?v=guide1"></script>
-    <script src="js/planner.js?v=guide1"></script>
-    <script src="js/learner.js?v=guide1"></script>
-    <script src="js/app.js?v=guide1"></script>
+    <script src="js/knowledge.js?v=watch1"></script>
+    <script src="js/planner.js?v=watch1"></script>
+    <script src="js/learner.js?v=watch1"></script>
+    <script src="js/app.js?v=watch1"></script>
   </body>
 </html>

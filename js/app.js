@@ -77,18 +77,10 @@
       .join("")}</ul></div>`;
   }
 
-  function guidesCard(guides) {
-    if (!guides || !guides.length) return "";
-    return guides
-      .map(
-        (g) => `<div class="card">
-          <h3>Guide</h3>
-          <p>${escapeHtml(g.note)}</p>
-          <a class="lesson-link" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.title)}</a>
-          <p class="empty">${escapeHtml(g.by || "")}</p>
-        </div>`
-      )
-      .join("");
+  function baselineLine(plan) {
+    const g = plan.guide;
+    if (!g) return `<p class="hint">${escapeHtml(plan.baseline || "")}</p>`;
+    return `<p class="hint">Baseline: ${escapeHtml(g.title)} by ${escapeHtml(g.by)}. <a class="lesson-link" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.url)}</a></p>`;
   }
 
   function renderCustom(input, matches) {
@@ -121,6 +113,7 @@
         <div class="kpi"><span>Clock</span><b>${escapeHtml(plan.kpis.time)}</b></div>
         <div class="kpi"><span>Stance</span><b class="${riskClass}">${escapeHtml(plan.risk.label)}</b></div>
       </div>
+      ${baselineLine(plan)}
       <div class="plan">
         <div class="card">
           <h3>Next three actions</h3>
@@ -129,7 +122,6 @@
         <div class="card">
           <h3>What a pro would do · ${escapeHtml(plan.phaseLabel)}</h3>
           <ul>${plan.pro.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
-          <p class="empty">${escapeHtml(plan.baseline)}</p>
         </div>
         <div class="card">
           <h3>Skip this</h3>
@@ -161,7 +153,6 @@
           <h3>Back at the FOB</h3>
           <ul>${plan.fob.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
         </div>
-        ${guidesCard(plan.guides)}
         ${learnedCard(L().match(input, 5))}
       </div>
       <div class="actions">
@@ -171,6 +162,7 @@
     `;
 
     const text = [
+      plan.baseline,
       `${plan.mapLabel} / ${plan.zoneLabel} | ${plan.phaseLabel} | ${plan.risk.label} | ${plan.kpis.cash}`,
       "Actions:",
       ...plan.actions.map((a, i) => `${i + 1}. ${a}`),
@@ -264,11 +256,6 @@
     }
   });
 
-  function outcomeNow() {
-    const pick = recapForm.querySelector('[name="outcome"]');
-    return (pick && pick.value) || "note";
-  }
-
   function taskNow() {
     return form.task.value || "mw4-dmz";
   }
@@ -278,47 +265,212 @@
     if (el) el.textContent = text;
   }
 
-  document.getElementById("save-youtube").addEventListener("click", async () => {
-    const raw = document.getElementById("youtube-url").value;
-    const note = document.getElementById("youtube-note").value.trim();
-    const link = L().safeLink(raw);
-    if (!link) {
-      setMediaStatus("Paste a youtube.com or youtu.be link.");
+  const BASE_LINK = "https://www.youtube.com/watch?v=eDXHxdwg_24";
+  const BLOCKED_VIDEO = "TQqZHknXohI";
+  let ytPlayer = null;
+  let localUrl = "";
+  let showing = "youtube";
+  let pendingId = "";
+  let currentLink = BASE_LINK;
+  let currentFileName = "";
+  let currentLabel = "Expel’s MW4 DMZ beginners guide";
+
+  function parseYoutube(raw) {
+    let url;
+    try {
+      url = new URL(String(raw || "").trim());
+    } catch {
+      return { error: "bad" };
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return { error: "bad" };
+    const host = url.hostname.replace(/^www\./, "");
+    const youtube =
+      host === "youtu.be" ||
+      host === "youtube.com" ||
+      host === "youtube-nocookie.com" ||
+      host.endsWith(".youtube.com") ||
+      host.endsWith(".youtube-nocookie.com");
+    if (!youtube) return { error: "bad" };
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts[0] === "live") return { error: "live" };
+    let id = "";
+    if (host === "youtu.be") id = parts[0] || "";
+    else if (parts[0] === "embed" || parts[0] === "shorts") id = parts[1] || "";
+    else id = url.searchParams.get("v") || "";
+    id = String(id).split(/[^A-Za-z0-9_-]/)[0];
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return { error: "bad" };
+    if (id === BLOCKED_VIDEO) return { error: "blocked" };
+    return { id, link: "https://www.youtube.com/watch?v=" + id };
+  }
+
+  function embedSrc(id) {
+    return "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&rel=0";
+  }
+
+  function formatClock(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const ss = String(s).padStart(2, "0");
+    if (h) return h + ":" + String(m).padStart(2, "0") + ":" + ss;
+    return m + ":" + ss;
+  }
+
+  function setNowPlaying(text) {
+    const el = document.getElementById("now-playing");
+    if (el) el.textContent = "Now playing: " + text;
+  }
+
+  function hideLocal() {
+    const video = document.getElementById("local-player");
+    if (!video) return;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.hidden = true;
+    if (localUrl) {
+      URL.revokeObjectURL(localUrl);
+      localUrl = "";
+    }
+  }
+
+  function showYoutube(id) {
+    hideLocal();
+    showing = "youtube";
+    const frame = document.getElementById("guide-frame");
+    if (frame) frame.hidden = false;
+    if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+      ytPlayer.loadVideoById(id);
+      pendingId = "";
       return;
     }
-    const button = document.getElementById("save-youtube");
-    button.disabled = true;
-    let title = "";
+    pendingId = id;
+    if (frame) frame.src = embedSrc(id);
+  }
+
+  function playLocal(file) {
+    const video = document.getElementById("local-player");
+    const frame = document.getElementById("guide-frame");
+    try {
+      if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+    } catch {
+      /* player not ready */
+    }
+    hideLocal();
+    localUrl = URL.createObjectURL(file);
+    if (frame) frame.hidden = true;
+    video.hidden = false;
+    video.src = localUrl;
+    showing = "file";
+    const started = video.play();
+    if (started && started.catch) started.catch(() => {});
+  }
+
+  function currentSeconds() {
+    if (showing === "file") {
+      const video = document.getElementById("local-player");
+      if (video && Number.isFinite(video.currentTime)) return video.currentTime;
+      return null;
+    }
+    try {
+      if (ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+        const time = ytPlayer.getCurrentTime();
+        if (Number.isFinite(time)) return time;
+      }
+    } catch {
+      /* API blocked or not ready */
+    }
+    return null;
+  }
+
+  function bindYoutube() {
+    if (ytPlayer || !window.YT || !window.YT.Player) return;
+    const frame = document.getElementById("guide-frame");
+    if (!frame) return;
+    ytPlayer = new window.YT.Player("guide-frame", {
+      events: {
+        onReady: () => {
+          if (!pendingId) return;
+          const id = pendingId;
+          pendingId = "";
+          if (showing === "youtube" && ytPlayer.loadVideoById) ytPlayer.loadVideoById(id);
+        },
+      },
+    });
+  }
+
+  function loadYoutubeApi() {
+    if (window.YT && window.YT.Player) {
+      bindYoutube();
+      return;
+    }
+    const previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof previous === "function") previous();
+      bindYoutube();
+    };
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  }
+
+  async function youtubeTitle(link) {
     try {
       const endpoint = "https://www.youtube.com/oembed?url=" + encodeURIComponent(link) + "&format=json";
       const response = await fetch(endpoint);
-      if (!response.ok) throw new Error("oembed");
+      if (!response.ok) return "";
       const data = await response.json();
-      title = String(data.title || "").trim();
+      return String(data.title || "").trim();
     } catch {
-      title = "";
+      return "";
     }
-    button.disabled = false;
-    if (!title && !note) {
-      setMediaStatus("Could not read a title. Type one line about what to learn, then save again. The video is not downloaded.");
+  }
+
+  document.getElementById("youtube-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const parsed = parseYoutube(document.getElementById("youtube-url").value);
+    if (parsed.error === "live") {
+      setMediaStatus("Paste a finished YouTube video. This page does not watch a live stream.");
       return;
     }
-    const lesson = [title || "YouTube lesson", note].filter(Boolean).join(" — ");
+    if (parsed.error === "blocked") {
+      setMediaStatus("That link is not used on this page.");
+      return;
+    }
+    if (!parsed.id) {
+      setMediaStatus("Paste a youtube.com or youtu.be link.");
+      return;
+    }
+    const button = e.submitter;
+    if (button) button.disabled = true;
+    const title = await youtubeTitle(parsed.link);
+    if (button) button.disabled = false;
+    const lesson = title ? title + " — " + parsed.link : parsed.link;
     L().add({
       task: taskNow(),
-      situation: title || link,
+      situation: (title || "YouTube video").slice(0, 90),
       lesson,
-      outcome: outcomeNow(),
+      outcome: "note",
       source: "youtube",
-      link,
+      link: parsed.link,
     });
+    currentLink = parsed.link;
+    currentFileName = "";
+    currentLabel = title || "YouTube video";
+    showYoutube(parsed.id);
+    setNowPlaying(currentLabel);
     document.getElementById("youtube-url").value = "";
-    document.getElementById("youtube-note").value = "";
     renderLessons();
-    setMediaStatus(title ? "Saved the title and the link. The video stays on YouTube." : "Saved the link and your note. The video was not downloaded.");
+    setMediaStatus(
+      title
+        ? "Playing that video. Saved the title and the link. The file was not downloaded."
+        : "Playing that video. Saved the link. A title did not come back, and the file was not downloaded."
+    );
   });
 
-  document.getElementById("save-gameplay").addEventListener("click", () => {
+  document.getElementById("gameplay-form").addEventListener("submit", (e) => {
+    e.preventDefault();
     const picker = document.getElementById("gameplay-file");
     const file = picker.files && picker.files[0];
     const note = document.getElementById("gameplay-note").value.trim();
@@ -327,23 +479,50 @@
       return;
     }
     if (!note) {
-      setMediaStatus("Type one line: what should you learn from this video?");
+      setMediaStatus("Type one line: what should the coach remember?");
       return;
     }
-    const fileName = file.name;
     L().add({
       task: taskNow(),
-      situation: fileName,
-      lesson: fileName + " — " + note,
-      outcome: outcomeNow(),
+      situation: note.slice(0, 90),
+      lesson: file.name + " — " + note,
+      outcome: "note",
       source: "local-video",
-      fileName,
+      fileName: file.name,
     });
-    picker.value = "";
+    currentLink = "";
+    currentFileName = file.name;
+    currentLabel = file.name;
+    playLocal(file);
+    setNowPlaying(file.name);
     document.getElementById("gameplay-note").value = "";
     renderLessons();
-    setMediaStatus("Saved the file name and your note. The video stayed on this PC and was not read.");
+    setMediaStatus("Playing that file on this PC. Saved the file name and your line. The video was not uploaded.");
   });
+
+  document.getElementById("moment-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const sentence = document.getElementById("moment-note").value.trim();
+    if (!sentence) return;
+    const seconds = currentSeconds();
+    const stamp = seconds == null ? "" : formatClock(seconds);
+    const lesson = stamp ? currentLabel + " at " + stamp + " — " + sentence : currentLabel + " — " + sentence;
+    L().add({
+      task: taskNow(),
+      situation: sentence.slice(0, 90),
+      lesson,
+      outcome: "note",
+      source: "moment",
+      link: showing === "youtube" ? currentLink : "",
+      fileName: showing === "file" ? currentFileName : "",
+    });
+    document.getElementById("moment-note").value = "";
+    renderLessons();
+    setMediaStatus(stamp ? "Saved this moment at " + stamp + "." : "Saved this moment. The player did not report a time.");
+  });
+
+  window.addEventListener("pagehide", hideLocal);
+  loadYoutubeApi();
 
   document.getElementById("recap-file").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];

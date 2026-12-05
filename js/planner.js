@@ -42,48 +42,89 @@
     return { id: "low", label: "You can still farm" };
   }
 
-  function moneyGoal(input) {
-    const c = num(input.cash);
-    if (input.goal === "loot" && c < 20000) {
-      return "Loot the keyed room, Secure Slot the manual or the red item, then leave. Cash on your body is not in the Bank yet.";
-    }
-    if (c < 10000) {
-      return "Run one Dynamic Op. Launch reports put about $10,000–$20,000 into the Bank when it finishes, plus a supply drop. That dollar range is a baseline.";
-    }
-    if (c < 20000) {
-      return "You are around one op's payout. Secure Slot the keepers and finish the drop, then decide if a second op is worth the bag.";
-    }
-    return "Carried cash and loose loot only count after exfil. At the FOB, upgrade the Bank if this sale would pass the cap.";
+  function habits() {
+    return K().guideHabits;
   }
 
-  function nextActions(input, zone, phase) {
-    const book = K().phases[phase];
-    const actions = [book.doFirst];
-    if (input.plates === "none" || input.plates === "common") {
-      actions.push("Get a better plate carrier from a cache or a cleared Low district before a second objective.");
+  function armorWord(plates) {
+    if (plates === "none") return "none";
+    if (plates === "common") return "weak";
+    if (plates === "epic") return "strong";
+    return "okay";
+  }
+
+  function hardZone(zone) {
+    const main = String(zone.threat).split("(")[0];
+    return /Extreme|Critical|High/.test(main);
+  }
+
+  function moneyGoal(input) {
+    const lead = habits().money;
+    const c = num(input.cash);
+    const closing = input.minutesLeft <= 8 || input.hunt;
+    if (closing) {
+      const why = input.hunt ? "You are hunted." : input.minutesLeft + " minutes left.";
+      return lead + " Skip it. " + why + " " + habits().leave;
     }
-    if (/radiation/i.test(zone.threat) && !/mask|hazmat|rad/i.test(input.notes)) {
-      actions.push("Gas mask and radiation gear before Haneul. A spare mask. The red zone burns them.");
+    if (input.goal === "loot" && c < 20000) {
+      return lead + " After that, loot the keyed room, Secure Slot the manual or the red item, then leave. Cash on your body is not in the Bank yet.";
     }
-    if (input.hunt || contractsOf(input).indexOf("hunt") !== -1) {
-      actions.push("Drop the player hunt unless the bag is empty. Do not carry a Lieutenant tag while squads are on you.");
+    if (c < 10000) {
+      return lead + " Run one Dynamic Op. Launch reports put about $10,000–$20,000 into the Bank when it finishes, plus a supply drop. That dollar range is a baseline. Cash on you is $" + c.toLocaleString() + ".";
     }
-    if (input.minutesLeft <= 8) {
-      actions.push("Radiation is closing. Move to the backup exfil and stop looting.");
+    if (c < 20000) {
+      return lead + " You are around one op's payout ($" + c.toLocaleString() + "). Secure Slot the keepers and finish the drop. Do not add a second job.";
     }
-    if (contractsOf(input).length) {
-      const c = K().contracts[contractsOf(input)[0]];
-      if (c) actions.push(c.label + ": " + c.tip);
+    return lead + " You are already carrying $" + c.toLocaleString() + ". Do not add another. Carried cash and loose loot only count after exfil. At the FOB, upgrade the Bank if this sale would pass the cap.";
+  }
+
+  function nextActions(input, zone) {
+    const h = habits();
+    const hard = hardZone(zone);
+    const thin = input.plates === "none" || input.plates === "common";
+    const closing = input.minutesLeft <= 8 || input.hunt;
+    const cash = num(input.cash);
+    const armor = armorWord(input.plates);
+
+    let gear = h.gear + " Armor is " + armor + ".";
+    if (thin && hard) {
+      gear += " " + zone.label + " is a hard zone, so kit up at the FOB before you push it.";
+    } else if (thin) {
+      gear += " Kit up before you leave " + zone.label + " for a hard zone.";
+    } else if (hard) {
+      gear += " " + zone.label + " is a hard zone. Use the armor you have, or reset at the FOB if it is spent.";
+    } else {
+      gear += " " + zone.label + " is not that hard zone. Keep this kit for when you move to one.";
     }
-    const repeatsZone = actions.some((line) => line === zone.pro || (/mask|radiation/i.test(line) && /mask|radiation/i.test(zone.pro)));
-    if (actions.length < 3 && !repeatsZone) actions.push(zone.pro);
-    if (actions.length < 3) actions.push(K().extracts[0]);
-    const seen = {};
-    return actions.filter((line) => {
-      if (seen[line]) return false;
-      seen[line] = true;
-      return true;
-    }).slice(0, 3);
+
+    let money = h.money;
+    if (closing) {
+      money += input.hunt ? " Skip it. Someone is hunting you." : " Skip it. The storm is closing.";
+    } else if (cash >= 20000) {
+      money += " You are already carrying $" + cash.toLocaleString() + ", so do not add another.";
+    } else if (cash >= 10000) {
+      money += " Finish that one. Cash on you is $" + cash.toLocaleString() + ".";
+    } else {
+      money += " Cash on you is $" + cash.toLocaleString() + ".";
+    }
+
+    const pocket = h.pocket + (closing ? " Do that, then go." : " " + h.leave);
+    const leave = h.leave + (input.hunt ? " Someone is hunting you." : " " + input.minutesLeft + " minutes left.");
+
+    if (closing) return [leave, gear, pocket];
+    return [gear, money, pocket];
+  }
+
+  function lootLines(zone) {
+    return [habits().pocket].concat(zone.loot);
+  }
+
+  function extractLines(input) {
+    const leave = habits().leave;
+    const lines = [leave];
+    if (input.hunt) lines.push("Someone is hunting you. Move to the backup and get out.");
+    else if (input.minutesLeft <= 8) lines.push(input.minutesLeft + " minutes left. Stop looting and move.");
+    return lines.concat(K().extracts);
   }
 
   function proLines(input, zone, phase) {
@@ -121,9 +162,13 @@
     }).slice(0, 3);
   }
 
-  function contractAdvice(ids) {
+  function contractAdvice(input) {
+    const ids = contractsOf(input);
+    if (input.minutesLeft <= 8 || input.hunt) {
+      return habits().leave + " Do not start another job.";
+    }
     if (!ids.length) {
-      return "No op tagged. Take a nearby Dynamic Op for Bank cash, or a Side Op if the pack is still basic.";
+      return "No op tagged. A nearby Dynamic Op is that one money job, or a Side Op if the pack is still basic.";
     }
     return ids
       .map((id) => K().contracts[id])
@@ -157,12 +202,13 @@
         focus: input.goal,
       },
       money: moneyGoal(input),
-      loot: zone.loot,
-      extracts: K().extracts,
-      actions: nextActions(input, zone, phaseId),
+      loot: lootLines(zone),
+      extracts: extractLines(input),
+      actions: nextActions(input, zone),
+      guide: (K().guides && K().guides[0]) || null,
       pro: proLines(input, zone, phaseId),
       avoid: avoidNow(input, zone),
-      contracts: contractAdvice(contractsOf(input)),
+      contracts: contractAdvice(input),
       kit: loadout(input),
       fob: K().fob,
       guides: K().guides || [],

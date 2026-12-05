@@ -2,15 +2,17 @@
 
 This page plans a Modern Warfare 4 DMZ deployment in Hajin. You type what you see. It tells you the next three moves, what a pro would do at that point in the raid, and what to do at the FOB afterward.
 
-It does not install Call of Duty, connect to the game, or watch the match. It cannot watch a video by itself. Install Modern Warfare 4 from Battle.net and launch that client to play.
+It does not install Call of Duty, connect to the game, read its memory, or watch the match. Install Modern Warfare 4 from Battle.net and launch that client to play.
 
-The built-in advice is a baseline from public Hajin notes (the October 2026 tour and launch-window creator reports). Seasons change names, payouts, and spawns. If your FOB shows a different Bank cap, trust the FOB.
+**Watch the guide** plays Expel’s beginners guide inside the page. Paste another finished YouTube link to switch the player. The page asks YouTube for the title only (`oembed`) and saves that title plus the link on this PC. If the title does not come back, it still saves the link. It does not download the video file. Pick a finished gameplay video on this PC, type one line for **What should the coach remember?**, and it plays in the page with a local player. That file is not uploaded. While a video is showing, type a sentence and press **Save this moment**. The coach stores that sentence and the time on screen, when the player reports one. Those notes stay in this browser and can match the next plan. If the browser blocks captions, the coach does not invent them. Pause and use **Save this moment**.
+
+For mw4-dmz, the plan starts from Expel’s guide “MW4 DMZ: ULTIMATE Beginners Guide to Get BETTER! (Best Tips & Tricks for DMZ)” (https://www.youtube.com/watch?v=eDXHxdwg_24): gear at the FOB before a hard zone, one money job, a secure pocket for rare loot, and leave when the storm closes, then adjusts for place, cash, time, armor, and a hunt. Seasons still change names, payouts, and spawns, and notes you type still add on top. If your FOB shows a different Bank cap, trust the FOB.
 
 ## Open it
 
 Double-click `Open Coach.bat` in `C:\Users\Donald Duck\mw-dmz-assistant`.
 
-The page has three steps: where you are, your plan, and what happened after you get out. Extra choices sit under **More choices**. Keep the game on one screen and this page on the other. Do not put this page on top of the game.
+The page has three steps: where you are, your plan, and what happened after you get out. **Watch the guide** sits under those steps. Extra choices sit under **More choices**. Keep the game on one screen and this page on the other. Do not put this page on top of the game.
 
 ## Fill the brief
 
