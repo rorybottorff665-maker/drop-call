@@ -74,10 +74,11 @@
     if (!text) {
       const raw = String(lesson.lesson || "").trim();
       const parts = raw.split(" — ");
-      if (
-        (lesson.source === "youtube" || lesson.source === "moment" || lesson.source === "local-video") &&
-        parts.length > 1
-      ) {
+      if (lesson.source === "youtube") {
+        const note = parts.length > 1 ? parts.slice(1).join(" — ").trim() : "";
+        if (!note || /^https?:\/\//i.test(note) || note === parts[0].trim()) return "";
+        text = note;
+      } else if ((lesson.source === "moment" || lesson.source === "local-video") && parts.length > 1) {
         text = parts.slice(1).join(" — ").trim();
       } else {
         text = raw;

@@ -114,7 +114,7 @@
     } else if (thin) {
       gear += " " + zone.label + " is where you build it: plates, a backpack with a Secure Slot, a rifle you can lose.";
     } else {
-      gear += " " + zone.label + " is quiet enough. Hold this kit for the hard zone.";
+      gear += " " + zone.label + " is the quiet start. Take plates, a pack, and a rifle you can lose, and keep the good kit for a hard zone.";
     }
 
     const pocket = closing

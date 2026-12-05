@@ -1,6 +1,6 @@
 # MW4 DMZ Assistant
 
-A browser coach for **Call of Duty: Modern Warfare 4** DMZ on **Hajin**. You type the district, cash, plates, and what you want. It returns the next three actions, what a pro would do in that part of the raid, an exfil plan, and what to do back at the FOB.
+A browser coach for **Call of Duty: Modern Warfare 4** DMZ on **Hajin**. It opens on a ready drop briefing: FOB, one money job, a safe pocket, and leave when the storm closes. Change the place, cash, time, or armor and the orders update. A line you save from a finished video shows up in that briefing.
 
 The advice is a baseline from public Hajin notes. Seasons change payouts, spawns, and bosses.
 
