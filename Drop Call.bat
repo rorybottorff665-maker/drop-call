@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 set "PAGE=%~dp0index.html"
 if not exist "%PAGE%" (
-  echo Hajin Coach could not find index.html next to this file.
+  echo DROP CALL could not find index.html next to this file.
   pause
   exit /b 1
 )

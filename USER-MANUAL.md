@@ -1,6 +1,6 @@
-# MW4 Hajin Coach
+# DROP CALL
 
-Open `Open Coach.bat`. The first screen is already a Hajin briefing: Imjin Farmland, a money run, okay armor, 15 minutes. **Do this** tells you to kit at the FOB, take one money job, put rare loot in a safe pocket, and leave when the storm closes. Those habits come from Expel’s public guide at https://www.youtube.com/watch?v=eDXHxdwg_24.
+Open `Drop Call.bat`. The first screen is already a Hajin DMZ briefing: Imjin Farmland, a money run, okay armor, 15 minutes. **Do this** tells you to kit at the FOB, take one money job, put rare loot in a safe pocket, and leave when the storm closes. Those habits come from Expel’s public guide at https://www.youtube.com/watch?v=eDXHxdwg_24.
 
 **Change the situation** updates the orders when the place, goal, cash, time, armor, or a hunt changes. Extra fields sit under More.
 

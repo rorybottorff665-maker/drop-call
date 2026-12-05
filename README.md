@@ -1,4 +1,4 @@
-# MW4 DMZ Assistant
+# DROP CALL
 
 A browser coach for **Call of Duty: Modern Warfare 4** DMZ on **Hajin**. It opens on a ready drop briefing: FOB, one money job, a safe pocket, and leave when the storm closes. Change the place, cash, time, or armor and the orders update. A line you save from a finished video shows up in that briefing.
 
@@ -8,8 +8,8 @@ This page does not install the game, attach to it, read its memory, overlay it, 
 
 ## Run
 
-1. Unzip `Hajin-Coach.zip`, or use the `mw-dmz-assistant` folder.
-2. Double-click **Hajin Coach** on the desktop.
+1. Use the `drop-call` folder from GitHub, or the copy already on this PC.
+2. Double-click **Drop Call** on the desktop.
 3. The briefing opens in its own window. It does not attach to the game.
 
 The briefing works offline. A YouTube guide inside the page still needs internet. See `USER-MANUAL.md` for how to fill it in, including a finished YouTube link or a gameplay video that stays on your PC.
@@ -18,6 +18,6 @@ The briefing works offline. A YouTube guide inside the page still needs internet
 
 The coach starts from a public beginners guide by Expel: https://www.youtube.com/watch?v=eDXHxdwg_24. That video is the baseline.
 
-To add your own gameplay, double-click Hajin Coach, choose your finished recording on this PC, type what the coach should remember, and press Save this moment. The video file stays on the PC. It is not uploaded to GitHub or to the game.
+To add your own gameplay, double-click Drop Call, choose your finished recording on this PC, type what the coach should remember, and press Save this moment. The video file stays on the PC. It is not uploaded to GitHub or to the game.
 
 All rights to the guide video and to any gameplay footage belong to their creators. This app only links to those videos or plays them locally.
