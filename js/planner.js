@@ -78,41 +78,64 @@
     return lead + " You are already carrying $" + c.toLocaleString() + ". Do not add another. Carried cash and loose loot only count after exfil. At the FOB, upgrade the Bank if this sale would pass the cap.";
   }
 
+  function moneyOrder(input) {
+    const cash = num(input.cash);
+    const closing = input.minutesLeft <= 8 || input.hunt;
+    const onYou = "Cash on you is $" + cash.toLocaleString() + ".";
+    if (closing) {
+      return "No new job. " + (input.hunt ? "You are hunted." : "The storm is closing.") + " " + onYou;
+    }
+    if (input.goal === "pvp") {
+      return "Plates and a self-revive before you hunt anyone. Skip Hunt Operators if this bag has to come home. " + onYou;
+    }
+    if (input.goal === "loot") {
+      return "Hit the keyed room. Pocket the manual or the red item. Take a Dynamic Op only if the Bank is still thin. " + onYou;
+    }
+    if (cash >= 20000) {
+      return "One money job is enough. You are already on $" + cash.toLocaleString() + ". Do not pick up another.";
+    }
+    if (cash >= 10000) {
+      return "Finish that one money job, take the drop, and stop. " + onYou;
+    }
+    return "One money job. Grab a Dynamic Op. About $10k–$20k hits the Bank when it finishes, plus a supply drop. " + onYou;
+  }
+
   function nextActions(input, zone) {
-    const h = habits();
     const hard = hardZone(zone);
     const thin = input.plates === "none" || input.plates === "common";
     const closing = input.minutesLeft <= 8 || input.hunt;
-    const cash = num(input.cash);
     const armor = armorWord(input.plates);
 
-    let gear = h.gear + " Armor is " + armor + ".";
+    let gear = "FOB first. Armor is " + armor + ".";
     if (thin && hard) {
-      gear += " " + zone.label + " is a hard zone, so kit up at the FOB before you push it.";
-    } else if (thin) {
-      gear += " Kit up before you leave " + zone.label + " for a hard zone.";
+      gear += " " + zone.label + " eats a thin kit. Plates, a pack, and a rifle you can lose before you push it.";
     } else if (hard) {
-      gear += " " + zone.label + " is a hard zone. Use the armor you have, or reset at the FOB if it is spent.";
+      gear += " " + zone.label + " is a hard zone. Go in with this kit, or reset at the FOB if the plates are spent.";
+    } else if (thin) {
+      gear += " " + zone.label + " is where you build it: plates, a backpack with a Secure Slot, a rifle you can lose.";
     } else {
-      gear += " " + zone.label + " is not that hard zone. Keep this kit for when you move to one.";
+      gear += " " + zone.label + " is quiet enough. Hold this kit for the hard zone.";
     }
 
-    let money = h.money;
-    if (closing) {
-      money += input.hunt ? " Skip it. Someone is hunting you." : " Skip it. The storm is closing.";
-    } else if (cash >= 20000) {
-      money += " You are already carrying $" + cash.toLocaleString() + ", so do not add another.";
-    } else if (cash >= 10000) {
-      money += " Finish that one. Cash on you is $" + cash.toLocaleString() + ".";
-    } else {
-      money += " Cash on you is $" + cash.toLocaleString() + ".";
-    }
+    const pocket = closing
+      ? "Safe pocket now. Keys and red items go in the Secure Slot, then you move."
+      : "Safe pocket. Keys and red items go in the Secure Slot. Anything loose dies with you.";
 
-    const pocket = h.pocket + (closing ? " Do that, then go." : " " + h.leave);
-    const leave = h.leave + (input.hunt ? " Someone is hunting you." : " " + input.minutesLeft + " minutes left.");
+    const leave = input.hunt
+      ? "Leave. Someone is hunting you. Backup exfil, call the bird from cover, get on."
+      : "Leave when the storm closes. " + input.minutesLeft + " min on the clock. Green smoke, plus a backup, before you pop it.";
 
-    if (closing) return [leave, gear, pocket];
-    return [gear, money, pocket];
+    const money = moneyOrder(input);
+    if (closing) return [leave, pocket, gear, money];
+    return [gear, money, pocket, leave];
+  }
+
+  function headline(input, zone) {
+    if (input.hunt) return zone.label + ". They are on you. Pocket it and go.";
+    if (input.minutesLeft <= 8) return zone.label + ". Storm is closing. Stop looting.";
+    if (input.goal === "pvp") return zone.label + ". Plate up, then take the fight.";
+    if (input.goal === "loot") return zone.label + ". Keyed room, then the pocket.";
+    return zone.label + ". Kit, one job, pocket, out before the storm.";
   }
 
   function lootLines(zone) {
@@ -205,6 +228,7 @@
       loot: lootLines(zone),
       extracts: extractLines(input),
       actions: nextActions(input, zone),
+      headline: headline(input, zone),
       guide: (K().guides && K().guides[0]) || null,
       pro: proLines(input, zone, phaseId),
       avoid: avoidNow(input, zone),
