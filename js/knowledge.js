@@ -1,95 +1,132 @@
-/** Public, high-level DMZ playbook. Treat names as planning labels; seasons change. */
+/** Public MW4 DMZ notes for Hajin. Seasons change names and payouts. */
 window.DMZ_KNOWLEDGE = {
-  maps: {
-    "al-mazrah": {
-      label: "Al Mazrah",
-      extracts: ["closest marked exfil", "secondary if hunt is on you", "final/forced extract if the timer is gone"],
-      money: [
-        "Bank cash at a dead drop as soon as you pass ~$40k so a wipe does not zero the wallet",
-        "Buy station: plates, gas mask, self revive before chasing more loot",
-        "High cash density: city blocks, strongholds, locked spaces, supply drops after you can hold a fight",
-      ],
+  game: "Modern Warfare 4 DMZ",
+  mapLabel: "Hajin Exclusion Zone",
+  extracts: [
+    "Pick the closest exfil and a backup before you call anything",
+    "Scout roofs and doors, then call from cover. The helicopter is loud",
+    "Leave when the radiation timer is short, even if a bag is not full",
+  ],
+  zones: {
+    imjin: {
+      label: "Imjin Farmland",
+      threat: "Low",
       loot: [
-        "Prioritize backpack upgrades and insured-weapon replacements over random guns",
-        "Keys and keyed doors beat wandering for high-tier loot",
-        "If backpack is small, extract or dead-drop valuables instead of greed-looting",
+        "Use this as a quiet kit-up: plates, a backpack, and a clean rifle",
+        "Put keys and red valuables in a Secure Slot before you push north",
       ],
     },
-    "ashika": {
-      label: "Ashika Island",
-      extracts: ["boat/shore extracts if you are loaded", "inland extract only with plates and a clear"],
-      money: [
-        "Short raids: one contract + one loot building, then leave",
-        "Do not overstay once you have a backpack upgrade and a insured replacement",
+    prison: {
+      label: "14th Political Prison",
+      threat: "High",
+      loot: ["Clear one wing, take the key room, then rotate. Do not tour the whole prison"],
+    },
+    airbase: {
+      label: "Chang-san Air Base",
+      threat: "Extreme in the bunker",
+      loot: ["Stay out of the bunker until you have plates and a self-revive", "Grab the objective and leave the airfield"],
+    },
+    deadtown: {
+      label: "Deadtown",
+      threat: "Medium",
+      loot: ["Short loot loop through buildings, then a road toward exfil"],
+    },
+    cheongun: {
+      label: "Cheongun Village",
+      threat: "Medium",
+      loot: ["Village interiors for gear, then disengage if threat starts climbing"],
+    },
+    hospital: {
+      label: "Mirae General Hospital",
+      threat: "High",
+      loot: ["Medical loot and plates first. Other squads path through here"],
+    },
+    array: {
+      label: "Cheonwang Peak Array",
+      threat: "Medium",
+      loot: ["High ground for a look, then drop before you get third-partied"],
+    },
+    heights: {
+      label: "Hajin River Heights",
+      threat: "Medium",
+      loot: ["Use the river line to rotate. Loot one cluster, then move"],
+    },
+    mall: {
+      label: "NuriGO Mall",
+      threat: "High",
+      loot: ["Bring NVGs for the underground shops. Do not linger in the dark with a small pack"],
+    },
+    grid: {
+      label: "The Grid",
+      threat: "Extreme at Nenshin Tech",
+      loot: ["DBN tower and Nenshin are endgame stops. Go in plated, leave with the tag or the key"],
+    },
+    wharf: {
+      label: "Songdo Wharf",
+      threat: "High",
+      loot: ["Wharf fights are loud. Take the loot you came for and use a vehicle out"],
+    },
+    stadium: {
+      label: "Wolves Stadium",
+      threat: "High",
+      loot: ["One stand or one tunnel, then out. The bowl is a bad place to reset"],
+    },
+    reactor: {
+      label: "Haneul Nuclear Reactor",
+      threat: "Radiation",
+      loot: [
+        "Gas mask or a hazmat suit before you cross the line",
+        "Durable masks spawn around the reactor. The suit is lost when you exfil",
       ],
-      loot: ["Castle and town interiors", "Water routes for reposition, not for AFK looting"],
-    },
-    "vondel": {
-      label: "Vondel",
-      extracts: ["plan two extracts before you commit to a fight in the canals"],
-      money: ["Cruise control: one high-pay contract, dead drop, then a keyed interior"],
-      loot: ["Vertical buildings and museum-style interiors", "Swim/reposition if operators collapse"],
-    },
-    "building-21": {
-      label: "Building 21",
-      extracts: ["extract on the first clean window after you have the items you entered for"],
-      money: ["This is a kit raid, not a wallet raid — take weapons/items, leave"],
-      loot: ["Stick to the floor plan you briefed; do not third-party unless you have plates"],
     },
   },
   contracts: {
-    raid: {
-      label: "Raid weapon stash",
-      pay: "high",
-      when: "You have plates and a squad that can hold a building",
-      tip: "Clear the site, grab the case, rotate immediately. Do not linger on the objective.",
+    dynamic: {
+      label: "Dynamic Operation",
+      when: "You want cash and a supply drop without starting a hunt",
+      tip: "Finish it and take the drop. Payout is about $10–20k into the Bank, and the drop gets better each success.",
     },
-    hvt: {
-      label: "Eliminate HVT",
-      pay: "medium",
-      when: "Early raid, you need a quick cash spike",
-      tip: "Treat it as a bot fight with operator risk. Reset if you hear a third party.",
+    side: {
+      label: "Side Op",
+      when: "You are learning a district or still in a basic pack",
+      tip: "Towers, trucks, and lost drops. Leave if operators collapse on the ping.",
     },
-    cargo: {
-      label: "Cargo / deliver",
-      pay: "medium-high",
-      when: "You control a vehicle and the route is not hunted",
-      tip: "Drive off-route. If hunted, dump the contract and keep the cash you already have.",
+    order: {
+      label: "DMZ Order",
+      when: "You deployed for a story or FOB task",
+      tip: "Do the order, secure the required item, then exfil. Orders are how the FOB grows.",
     },
-    hostage: {
-      label: "Hostage",
-      pay: "high",
-      when: "Squad of 2–3, you can hold a small site",
-      tip: "Secure, wait, extract the hostage. Do not start this if you are already loaded.",
-    },
-    intel: {
-      label: "Secure intel / spy drone",
-      pay: "medium",
-      when: "Solo or quiet play",
-      tip: "Good filler while rotating toward extract. Low greed.",
+    lieutenant: {
+      label: "Lieutenant",
+      when: "You have plates and a squad that can hold a long fight",
+      tip: "The dog-tag case marks you on the Tac Map. Take it only if you can exfil immediately.",
     },
     hunt: {
-      label: "Hunt squad",
-      pay: "high risk",
-      when: "You want PvP and your kit is complete",
-      tip: "Skip this if you are money-running. Taking a hunt is how loaded squads lose the wallet.",
+      label: "Hunt Operators",
+      when: "Your kit is done and you want PvP",
+      tip: "Skip this on a money or crafting run. A hunt is how a full bag stays in Hajin.",
     },
   },
   loadouts: {
     quiet: {
-      primary: "Suppressed mid-range AR or SMG you can replace in-raid",
-      secondary: "Sniper or marksman only if you have a large backpack later",
-      gear: "3-plate vest goal, medium backpack, UAV / heartbeat if found, self revive",
+      primary: "Suppressed AR you can replace if you die",
+      secondary: "Keep the second slot light until the backpack is bigger than a basic pack",
+      gear: "Plate carrier, self-revive, Secure Slot for keys. NVGs if you are going under NuriGO.",
     },
     money: {
-      primary: "Reliable AR — fights will find you at buy stations",
-      secondary: "Pistol until you find a shotgun or SMG for interiors",
-      gear: "Gas mask, plates, dead-drop cash often",
+      primary: "Reliable AR. Dynamic Ops and the Vendor both pull fights",
+      secondary: "SMG or shotgun once you are in malls, the prison, or the hospital",
+      gear: "Plates and a gas mask. Extract cash and printer ingredients before you chase a second boss.",
     },
     pvp: {
-      primary: "Your best insured AR/SMG",
-      secondary: "Launcher or shotgun depending on map interiors",
-      gear: "Do not hunt until you have plates + self revive",
+      primary: "Best rifle you are willing to lose, or a recovery-slot weapon",
+      secondary: "Close weapon for interiors",
+      gear: "Do not hunt until you have a plate carrier and a self-revive. Watch bodies for Possum.",
     },
   },
+  fob: [
+    "Upgrade the Bank before you sell a big haul. Selling past the cap deletes the extra cash",
+    "Offload printer ingredients and valuables into the Stash after every exfil",
+    "Keep a mule operator for keys. Do not deploy that operator by accident",
+  ],
 };

@@ -6,59 +6,67 @@
     return Number.isFinite(n) ? n : 0;
   }
 
-  function riskLevel(input) {
+  function zoneOf(id) {
+    return K().zones[id] || K().zones.imjin;
+  }
+
+  function riskLevel(input, zone) {
     let score = 0;
     if (input.squadSize === "solo") score += 2;
     if (num(input.cash) >= 40000) score += 2;
     if (num(input.cash) >= 80000) score += 1;
-    if (input.plates === "none" || input.plates === "1") score += 2;
+    if (input.plates === "none" || input.plates === "common") score += 2;
     if (!input.selfRevive) score += 1;
-    if (input.backpack === "small") score += 1;
+    if (input.backpack === "basic") score += 1;
     if (input.hunt) score += 3;
     if (input.minutesLeft <= 8) score += 2;
-    if (score >= 7) return { id: "high", label: "Extract-first" };
-    if (score >= 4) return { id: "mid", label: "Bank and rotate" };
+    if (/Extreme|Radiation/.test(zone.threat)) score += 1;
+    if (score >= 7) return { id: "high", label: "Exfil now" };
+    if (score >= 4) return { id: "mid", label: "Secure and rotate" };
     return { id: "low", label: "You can still farm" };
   }
 
   function moneyGoal(cash) {
     const c = num(cash);
-    if (c < 20000) return "Hit ~$20–40k via one easy contract, then buy plates.";
-    if (c < 50000) return "Dead-drop the wallet, then one loot building — do not stack all cash on-body.";
-    if (c < 100000) return "You are a target. Bank excess, kit up, extract on a clean window.";
-    return "Greed is the wipe. Extract or dead-drop; only fight if you must.";
+    if (c < 20000) return "Run one Dynamic Op. About $10–20k goes to the Bank, plus a supply drop.";
+    if (c < 50000) return "Put red valuables in a Secure Slot, then exfil so the Bank and Stash actually keep them.";
+    if (c < 100000) return "You are worth hunting. Two exfil options, then leave. At the FOB, check the Bank cap before you sell.";
+    return "Extract. Upgrade the Bank if this haul would sell past the cap, or the extra cash is deleted.";
   }
 
-  function nextActions(input, map, risk) {
+  function nextActions(input, zone) {
     const actions = [];
-    if (input.plates === "none" || input.plates === "1") {
-      actions.push("Get plates (bots, buy station, or a cleared stronghold) before any second contract.");
+    if (input.plates === "none" || input.plates === "common") {
+      actions.push("Get a better plate carrier from caches or a cleared site before a second objective.");
+    }
+    if (zone.threat === "Radiation" && !/mask|hazmat|rad/i.test(input.notes)) {
+      actions.push("Gas mask or hazmat before you push Haneul. Durable masks spawn around the reactor.");
     }
     if (num(input.cash) >= 40000) {
-      actions.push("Dead-drop or spend cash now so a wipe does not erase the raid.");
+      actions.push("Stop stacking cash on the operator. Exfil it into the Bank.");
     }
     if (input.hunt) {
-      actions.push("Drop the hunt or reverse it from cover; do not run a cargo/hostage while hunted.");
+      actions.push("Drop Hunt Operators and move. Do not run a Lieutenant tag while squads are on you.");
     }
     if (input.minutesLeft <= 8) {
-      actions.push("Move to " + (map.extracts[0] || "the nearest extract") + " and stop looting.");
+      actions.push("Radiation is closing. Move to the backup exfil and stop looting.");
     }
     if (input.contracts.length) {
       const c = K().contracts[input.contracts[0]];
-      if (c) actions.push("Finish or abandon " + c.label + ": " + c.tip);
+      if (c) actions.push(c.label + ": " + c.tip);
     }
     if (actions.length < 3) {
-      actions.push("One loot stop toward extract: backpack upgrade or keyed door, then leave.");
+      actions.push("One loot stop in " + zone.label + ", Secure Slot the keys, then leave.");
     }
     if (actions.length < 3) {
-      actions.push("Call a secondary extract (" + (map.extracts[1] || "backup exfil") + ") if the first is contested.");
+      actions.push(K().extracts[1]);
     }
     return actions.slice(0, 3);
   }
 
   function contractAdvice(ids) {
     if (!ids.length) {
-      return "No contract tagged. Pick one close contract that matches risk — skip Hunt if you are money-running.";
+      return "No op tagged. Take a nearby Dynamic Op for Bank cash, or a Side Op if the pack is still basic.";
     }
     return ids
       .map((id) => K().contracts[id])
@@ -68,17 +76,18 @@
   }
 
   function loadout(input) {
-    const mode =
-      input.goal === "pvp" ? "pvp" : input.goal === "loot" ? "quiet" : "money";
+    const mode = input.goal === "pvp" ? "pvp" : input.goal === "loot" ? "quiet" : "money";
     return K().loadouts[mode];
   }
 
   window.planMatch = function planMatch(input) {
-    const map = K().maps[input.map] || K().maps["al-mazrah"];
-    const risk = riskLevel(input);
+    const zone = zoneOf(input.map);
+    const risk = riskLevel(input, zone);
     const kit = loadout(input);
     return {
-      mapLabel: map.label,
+      mapLabel: K().mapLabel,
+      zoneLabel: zone.label,
+      threat: zone.threat,
       risk,
       kpis: {
         cash: "$" + num(input.cash).toLocaleString(),
@@ -87,14 +96,13 @@
         focus: input.goal,
       },
       money: moneyGoal(input.cash),
-      loot: map.loot,
-      extracts: map.extracts,
-      actions: nextActions(input, map, risk),
+      loot: zone.loot,
+      extracts: K().extracts,
+      actions: nextActions(input, zone),
       contracts: contractAdvice(input.contracts),
       kit,
-      notes:
-        input.notes ||
-        "No extra notes. Report what you see next: hunt, circle, squads on extract.",
+      fob: K().fob,
+      notes: input.notes || "Add a note if you are radiated, holding a dog tag, or out of plates.",
     };
   };
 })();

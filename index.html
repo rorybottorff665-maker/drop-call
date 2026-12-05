@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MW DMZ Assistant</title>
+    <title>MW4 DMZ Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,12 +16,11 @@
     <header class="topbar">
       <div class="brand">
         <strong>STANDALONE COACH</strong>
-        <span>MW DMZ Assistant</span>
+        <span>MW4 Hajin Coach</span>
       </div>
       <p class="disclaimer">
-        This is a planning tool you run in a browser. It does not attach to Call of Duty,
-        read memory, or overlay the game. Injected mods and client-hooking tools can
-        violate Activision’s security policy — do not use this as a cheat stack.
+        Browser coach. Hajin is the built-in baseline. Lessons you type or import stay
+        in this browser and can cover other tasks. Nothing installs into or reads the game.
       </p>
     </header>
 
@@ -29,15 +28,33 @@
       <section class="panel">
         <form id="brief-form" class="form">
           <h2>Raid brief</h2>
-          <p class="empty">Type what you see. The coach only knows what you report.</p>
+          <p class="empty">Type what you see. The coach only knows the baseline plus what you have taught it.</p>
 
           <label>
-            Map
+            Task
+            <input name="task" list="task-list" value="mw4-dmz" />
+            <span class="empty">mw4-dmz uses the Hajin baseline. Any other name uses only lessons for that task.</span>
+          </label>
+          <datalist id="task-list">
+            <option value="mw4-dmz"></option>
+          </datalist>
+
+          <label>
+            Hajin district
             <select name="map">
-              <option value="al-mazrah">Al Mazrah</option>
-              <option value="ashika">Ashika Island</option>
-              <option value="vondel">Vondel</option>
-              <option value="building-21">Building 21</option>
+              <option value="imjin">Imjin Farmland</option>
+              <option value="prison">14th Political Prison</option>
+              <option value="airbase">Chang-san Air Base</option>
+              <option value="deadtown">Deadtown</option>
+              <option value="cheongun">Cheongun Village</option>
+              <option value="hospital">Mirae General Hospital</option>
+              <option value="array">Cheonwang Peak Array</option>
+              <option value="heights">Hajin River Heights</option>
+              <option value="mall">NuriGO Mall</option>
+              <option value="grid">The Grid</option>
+              <option value="wharf">Songdo Wharf</option>
+              <option value="stadium">Wolves Stadium</option>
+              <option value="reactor">Haneul Nuclear Reactor</option>
             </select>
           </label>
 
@@ -62,7 +79,7 @@
 
           <label>
             Spawn / last POI
-            <input name="spawn" placeholder="e.g. Sawah, Rohan, city south" />
+            <input name="spawn" placeholder="e.g. NuriGO underground, reactor gate" />
           </label>
 
           <div class="grid-2">
@@ -80,48 +97,80 @@
             <label>
               Backpack
               <select name="backpack">
-                <option value="small">Small</option>
+                <option value="basic">Basic (8 slots)</option>
                 <option value="medium" selected>Medium</option>
                 <option value="large">Large</option>
               </select>
             </label>
             <label>
-              Plates
+              Plate carrier
               <select name="plates">
-                <option value="none">None</option>
-                <option value="1">1-plate</option>
-                <option value="2" selected>2-plate</option>
-                <option value="3">3-plate</option>
+                <option value="none">No carrier</option>
+                <option value="common">Common</option>
+                <option value="rare" selected>Rare</option>
+                <option value="epic">Epic</option>
               </select>
             </label>
           </div>
 
           <div class="checks">
-            <label><input type="checkbox" name="selfRevive" /> Self revive</label>
-            <label><input type="checkbox" name="hunt" /> Being hunted</label>
+            <label><input type="checkbox" name="selfRevive" /> Self-revive kit</label>
+            <label><input type="checkbox" name="hunt" /> Operators hunting you</label>
           </div>
 
           <div>
-            <span class="empty">Active contracts</span>
+            <span class="empty">What you are doing</span>
             <div class="checks">
-              <label><input type="checkbox" name="contract" value="hvt" /> HVT</label>
-              <label><input type="checkbox" name="contract" value="raid" /> Raid stash</label>
-              <label><input type="checkbox" name="contract" value="cargo" /> Cargo</label>
-              <label><input type="checkbox" name="contract" value="hostage" /> Hostage</label>
-              <label><input type="checkbox" name="contract" value="intel" /> Intel</label>
-              <label><input type="checkbox" name="contract" value="hunt" /> Hunt squad</label>
+              <label><input type="checkbox" name="contract" value="dynamic" /> Dynamic Op</label>
+              <label><input type="checkbox" name="contract" value="side" /> Side Op</label>
+              <label><input type="checkbox" name="contract" value="order" /> DMZ Order</label>
+              <label><input type="checkbox" name="contract" value="lieutenant" /> Lieutenant</label>
+              <label><input type="checkbox" name="contract" value="hunt" /> Hunt Operators</label>
             </div>
           </div>
 
           <label>
             Extra notes
-            <textarea name="notes" placeholder="Gas, squads on buy, keyed door in bag…"></textarea>
+            <textarea name="notes" placeholder="Gas mask, dog tag, key in secure slot…"></textarea>
           </label>
 
           <div class="actions">
             <button class="primary" type="submit">Generate plan</button>
             <button class="ghost" type="reset">Reset</button>
           </div>
+        </form>
+        <form id="teach-form" class="form">
+          <h2>Teach a lesson</h2>
+          <p class="empty">Stays on this computer. Use task mw4-dmz for Hajin notes, or a new task name for anything else.</p>
+          <label>
+            Task
+            <input name="task" value="mw4-dmz" />
+          </label>
+          <label>
+            Situation
+            <input name="situation" placeholder="Reactor, no mask, 12k cash" required />
+          </label>
+          <label>
+            Remember this
+            <textarea name="lesson" placeholder="Grab the durable mask by the gate before the Dynamic Op" required></textarea>
+          </label>
+          <label>
+            How it turned out
+            <select name="outcome">
+              <option value="worked">Worked</option>
+              <option value="failed">Failed</option>
+              <option value="note">Note</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">Save lesson</button>
+            <button class="ghost" type="button" id="export-lessons">Download lessons</button>
+          </div>
+          <label>
+            Feed a lessons file
+            <input id="import-lessons" type="file" accept="application/json,.json" />
+          </label>
+          <div id="lesson-list" class="log-list"></div>
         </form>
       </section>
 
@@ -141,8 +190,9 @@
       </div>
     </main>
 
-    <script src="js/knowledge.js"></script>
-    <script src="js/planner.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/knowledge.js?v=learn"></script>
+    <script src="js/planner.js?v=learn"></script>
+    <script src="js/learner.js?v=learn"></script>
+    <script src="js/app.js?v=learn"></script>
   </body>
 </html>
