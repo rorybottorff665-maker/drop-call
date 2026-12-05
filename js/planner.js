@@ -126,8 +126,12 @@
       : "Leave when the storm closes. " + input.minutesLeft + " min on the clock. Green smoke, plus a backup, before you pop it.";
 
     const money = moneyOrder(input);
-    if (closing) return [leave, pocket, gear, money];
-    return [gear, money, pocket, leave];
+    const gearLine = gear + " From Forward Operating Base.";
+    const moneyLine = input.goal === "pvp" || input.goal === "loot" ? money : money + " From Orders.";
+    const pocketLine = pocket + " From Better weapons / loot.";
+    const leaveLine = leave + " From Getting better and leveling.";
+    if (closing) return [leaveLine, pocketLine, gearLine, moneyLine];
+    return [gearLine, moneyLine, pocketLine, leaveLine];
   }
 
   function headline(input, zone) {

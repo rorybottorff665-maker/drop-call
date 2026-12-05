@@ -164,7 +164,7 @@
     output.classList.toggle("has-raids", raids.length > 0);
     const guide = plan.guide;
     const credit = guide
-      ? `Field habits from <a href="${escapeHtml(guide.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.by)}’s public guide</a>. If your FOB numbers differ, trust the FOB.`
+      ? `Field habits from <a href="${escapeHtml(guide.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.by)}’s public guide</a>. Each order names its chapter. The beginner path sits with the video. If your FOB numbers differ, trust the FOB.`
       : escapeHtml(plan.baseline || "");
     output.innerHTML = `
       <div class="brief-grid">
@@ -335,6 +335,81 @@
     return "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&rel=0";
   }
 
+  let pendingSeek = null;
+
+  function timeButton(start, clock, label) {
+    const secs = Number(start);
+    if (!Number.isFinite(secs)) return "";
+    return `<button type="button" class="time" data-start="${Math.floor(secs)}" data-clock="${escapeHtml(clock || "")}">${escapeHtml(label || clock || "")}</button>`;
+  }
+
+  function renderBeginnerPath() {
+    const path = window.DMZ_KNOWLEDGE && window.DMZ_KNOWLEDGE.beginnerPath;
+    const orders = document.getElementById("chapter-orders");
+    const questions = document.getElementById("coach-questions");
+    if (!path || !orders || !questions) return;
+    orders.innerHTML = (path.chapters || [])
+      .map((item) => {
+        const marks = [timeButton(item.start, item.clock, item.clock)];
+        (item.marks || []).forEach((mark) => {
+          marks.push(timeButton(mark.start, mark.clock, (mark.label ? mark.label + " " : "") + (mark.clock || "")));
+        });
+        return `<li>
+          <div>
+            <b>${escapeHtml(item.title)}</b>
+            <p>${escapeHtml(item.order)}</p>
+            <p class="public-title">${escapeHtml(item.publicTitle || "")}</p>
+          </div>
+          <div class="times">${marks.join("")}</div>
+        </li>`;
+      })
+      .join("");
+    questions.innerHTML = (path.questions || [])
+      .map((item) => {
+        const secs = Number(item.start);
+        const startAttr = Number.isFinite(secs)
+          ? ` data-start="${Math.floor(secs)}" data-clock="${escapeHtml(item.clock || "")}"`
+          : "";
+        const where = [item.chapter, item.clock].filter(Boolean).join(" · ");
+        return `<article class="qa">
+          <button type="button" class="question"${startAttr}>${escapeHtml(item.q)}</button>
+          <p>${escapeHtml(item.a)}</p>
+          <p class="where">${escapeHtml(where)}</p>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function seekGuide(seconds, clock) {
+    const secs = Number(seconds);
+    try {
+      if (!Number.isFinite(secs) || secs < 0) return;
+      if (showing !== "youtube" || currentLink !== BASE_LINK) {
+        setMediaStatus("That chapter is in Expel’s beginners guide. The player is on something else.");
+        return;
+      }
+      if (ytReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
+        ytPlayer.seekTo(secs, true);
+        if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+        setMediaStatus(clock ? "Moved the player to " + clock + "." : "Moved the player to that chapter.");
+        return;
+      }
+      pendingSeek = Math.floor(secs);
+      const frame = document.getElementById("guide-frame");
+      if (frame && typeof frame.src === "string") {
+        frame.hidden = false;
+        frame.src = embedSrc("eDXHxdwg_24") + "&start=" + pendingSeek;
+      }
+      setMediaStatus(
+        clock
+          ? "The player is still opening. It will start at " + clock + "."
+          : "The player is still opening. It will start at that chapter."
+      );
+    } catch (err) {
+      setMediaStatus("The player is not ready yet. The answer is on the page.");
+    }
+  }
+
   function formatClock(seconds) {
     const total = Math.max(0, Math.floor(seconds));
     const h = Math.floor(total / 3600);
@@ -412,18 +487,38 @@
   }
 
   function bindYoutube() {
-    if (ytPlayer || !window.YT || !window.YT.Player) return;
-    const frame = document.getElementById("guide-frame");
-    if (!frame) return;
-    ytPlayer = new window.YT.Player("guide-frame", {
-      events: {
-        onReady: () => {
-          ytReady = true;
-          if (!pendingId || showing !== "youtube" || !ytPlayer.loadVideoById) return;
-          ytPlayer.loadVideoById(pendingId);
+    try {
+      if (ytPlayer || !window.YT || !window.YT.Player) return;
+      const frame = document.getElementById("guide-frame");
+      if (!frame) return;
+      ytPlayer = new window.YT.Player("guide-frame", {
+        events: {
+          onReady: () => {
+            ytReady = true;
+            try {
+              if (
+                pendingSeek != null &&
+                showing === "youtube" &&
+                currentLink === BASE_LINK &&
+                ytPlayer &&
+                typeof ytPlayer.seekTo === "function"
+              ) {
+                ytPlayer.seekTo(pendingSeek, true);
+                pendingSeek = null;
+                return;
+              }
+              if (!pendingId || showing !== "youtube" || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") return;
+              ytPlayer.loadVideoById(pendingId);
+            } catch (err) {
+              /* player not ready */
+            }
+          },
         },
-      },
-    });
+      });
+    } catch (err) {
+      ytPlayer = null;
+      ytReady = false;
+    }
   }
 
   function loadYoutubeApi() {
@@ -553,7 +648,20 @@
   });
 
   window.addEventListener("pagehide", hideLocal);
-  loadYoutubeApi();
+  renderBeginnerPath();
+  const watch = document.getElementById("watch");
+  if (watch) {
+    watch.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-start]");
+      if (!button || !watch.contains(button)) return;
+      seekGuide(button.getAttribute("data-start"), button.getAttribute("data-clock") || "");
+    });
+  }
+  try {
+    loadYoutubeApi();
+  } catch (err) {
+    /* player API did not load */
+  }
 
   document.getElementById("recap-file").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];

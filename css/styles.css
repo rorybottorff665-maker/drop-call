@@ -328,6 +328,90 @@ summary { cursor: pointer; color: var(--ink); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 
 .watch { display: grid; gap: 0.9rem; }
+
+.chapter-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+  counter-reset: chap;
+}
+
+.chapter-orders li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  gap: 0.55rem 0.75rem;
+  align-items: start;
+  counter-increment: chap;
+}
+
+.chapter-orders li::before {
+  content: counter(chap);
+  font-family: var(--display);
+  font-size: 1.8rem;
+  line-height: 0.9;
+  color: var(--amber);
+}
+
+.chapter-orders b {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.chapter-orders p { margin: 0.2rem 0 0; line-height: 1.35; }
+.public-title { color: var(--muted); font-size: 0.95rem; }
+.times { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+
+.time {
+  background: transparent;
+  color: var(--amber);
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.7rem;
+  font-family: var(--display);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+.qa-list { display: grid; gap: 0.65rem; }
+
+.qa {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.qa .question {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.qa .question:hover { color: var(--amber); }
+.qa p { margin: 0.4rem 0 0; line-height: 1.4; }
+
+.qa .where {
+  color: var(--amber);
+  font-family: var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+}
+
 .watch-copy h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); text-transform: uppercase; margin: 0; }
 .watch-copy p { max-width: 46rem; margin-top: 0.45rem; }
 
@@ -387,4 +471,6 @@ summary { cursor: pointer; color: var(--ink); }
   .lede { max-width: none; }
   .do-title { max-width: none; }
   .hunt { justify-content: flex-start; }
+  .chapter-orders li { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .times { grid-column: 2; justify-content: flex-start; }
 }
