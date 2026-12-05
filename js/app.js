@@ -77,11 +77,26 @@
       .join("")}</ul></div>`;
   }
 
+  function guidesCard(guides) {
+    if (!guides || !guides.length) return "";
+    return guides
+      .map(
+        (g) => `<div class="card">
+          <h3>Guide</h3>
+          <p>${escapeHtml(g.note)}</p>
+          <a class="lesson-link" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.title)}</a>
+          <p class="empty">${escapeHtml(g.by || "")}</p>
+        </div>`
+      )
+      .join("");
+  }
+
   function renderCustom(input, matches) {
     const lines = matches.filter((row) => row.lesson.outcome !== "failed").map((row) => row.lesson.lesson);
     const avoid = matches.filter((row) => row.lesson.outcome === "failed").map((row) => row.lesson.lesson);
     const actions = (lines.length ? lines : ["Feed a lesson for this task. The Hajin baseline stays saved and is not used here."]).slice(0, 3);
     output.innerHTML = `
+      <h2><span class="step-no">2</span>Your plan</h2>
       <div class="kpis">
         <div class="kpi"><span>Task</span><b>${escapeHtml(input.task)}</b></div>
         <div class="kpi"><span>Lessons</span><b>${matches.length}</b></div>
@@ -99,6 +114,7 @@
     const riskClass =
       plan.risk.id === "high" ? "risk-high" : plan.risk.id === "mid" ? "risk-mid" : "risk-low";
     output.innerHTML = `
+      <h2><span class="step-no">2</span>Your plan</h2>
       <div class="kpis">
         <div class="kpi"><span>Hajin</span><b>${escapeHtml(plan.zoneLabel)}</b></div>
         <div class="kpi"><span>Wallet</span><b>${escapeHtml(plan.kpis.cash)}</b></div>
@@ -145,6 +161,7 @@
           <h3>Back at the FOB</h3>
           <ul>${plan.fob.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
         </div>
+        ${guidesCard(plan.guides)}
         ${learnedCard(L().match(input, 5))}
       </div>
       <div class="actions">

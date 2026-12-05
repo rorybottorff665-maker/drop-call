@@ -95,7 +95,10 @@
     if (input.squadSize === "solo") {
       lines.push("Turn squad fill off if you want to be alone. You can still meet full squads.");
     }
-    return lines.slice(0, 4);
+    const out = lines.slice(0, 4);
+    const extra = K().beginner && K().beginner[phase];
+    if (extra) out.push(extra);
+    return out;
   }
 
   function avoidNow(input, zone) {
@@ -162,6 +165,7 @@
       contracts: contractAdvice(contractsOf(input)),
       kit: loadout(input),
       fob: K().fob,
+      guides: K().guides || [],
       notes: input.notes || "Add a note if you are radiated, holding a dog tag, or out of plates.",
     };
   };

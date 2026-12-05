@@ -183,4 +183,18 @@ window.DMZ_KNOWLEDGE = {
     "Keep a mule operator for keys, with no weapon and no carrier, so a misclick warns you",
     "Infil refills equipped plates, ammo, and throwables. It does not refill the backpack",
   ],
+  beginner: {
+    first:
+      "Find better loot and a gun you can fight with before a second fight. You have to survive both the AI and other players. Learn the FOB and your orders while you do that.",
+    mid:
+      "Traits and a better weapon are how this beginners guide says you get stronger. Find where the Lieutenant or the boss is before you start that fight.",
+  },
+  guides: [
+    {
+      title: "MW4 DMZ: ULTIMATE Beginners Guide to Get BETTER! (Best Tips & Tricks for DMZ)",
+      by: "Expel",
+      url: "https://www.youtube.com/watch?v=eDXHxdwg_24",
+      note: "Hajin DMZ guide for beginners. The public description says to find better loot and guns so you can survive the AI and other players. Its chapters walk through how DMZ works, the FOB, orders, traits, better weapons, finding a Lieutenant and a boss, getting better, and leveling. No payout numbers from this video are stored here. Separate Warzone loadout videos are not used.",
+    },
+  ],
 };
