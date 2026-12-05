@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MW DMZ Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <strong>STANDALONE COACH</strong>
+        <span>MW DMZ Assistant</span>
+      </div>
+      <p class="disclaimer">
+        This is a planning tool you run in a browser. It does not attach to Call of Duty,
+        read memory, or overlay the game. Injected mods and client-hooking tools can
+        violate Activision’s security policy — do not use this as a cheat stack.
+      </p>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <form id="brief-form" class="form">
+          <h2>Raid brief</h2>
+          <p class="empty">Type what you see. The coach only knows what you report.</p>
+
+          <label>
+            Map
+            <select name="map">
+              <option value="al-mazrah">Al Mazrah</option>
+              <option value="ashika">Ashika Island</option>
+              <option value="vondel">Vondel</option>
+              <option value="building-21">Building 21</option>
+            </select>
+          </label>
+
+          <div class="grid-2">
+            <label>
+              Squad
+              <select name="squad">
+                <option value="solo">Solo</option>
+                <option value="duo">Duo</option>
+                <option value="trio" selected>Trio</option>
+              </select>
+            </label>
+            <label>
+              Goal
+              <select name="goal">
+                <option value="money">Money / wallet</option>
+                <option value="loot">Loot / keys</option>
+                <option value="pvp">Fight operators</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Spawn / last POI
+            <input name="spawn" placeholder="e.g. Sawah, Rohan, city south" />
+          </label>
+
+          <div class="grid-2">
+            <label>
+              Cash on you
+              <input name="cash" type="number" min="0" step="1000" value="12000" />
+            </label>
+            <label>
+              Minutes left (guess)
+              <input name="minutes" type="number" min="1" max="30" value="18" />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label>
+              Backpack
+              <select name="backpack">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </label>
+            <label>
+              Plates
+              <select name="plates">
+                <option value="none">None</option>
+                <option value="1">1-plate</option>
+                <option value="2" selected>2-plate</option>
+                <option value="3">3-plate</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="checks">
+            <label><input type="checkbox" name="selfRevive" /> Self revive</label>
+            <label><input type="checkbox" name="hunt" /> Being hunted</label>
+          </div>
+
+          <div>
+            <span class="empty">Active contracts</span>
+            <div class="checks">
+              <label><input type="checkbox" name="contract" value="hvt" /> HVT</label>
+              <label><input type="checkbox" name="contract" value="raid" /> Raid stash</label>
+              <label><input type="checkbox" name="contract" value="cargo" /> Cargo</label>
+              <label><input type="checkbox" name="contract" value="hostage" /> Hostage</label>
+              <label><input type="checkbox" name="contract" value="intel" /> Intel</label>
+              <label><input type="checkbox" name="contract" value="hunt" /> Hunt squad</label>
+            </div>
+          </div>
+
+          <label>
+            Extra notes
+            <textarea name="notes" placeholder="Gas, squads on buy, keyed door in bag…"></textarea>
+          </label>
+
+          <div class="actions">
+            <button class="primary" type="submit">Generate plan</button>
+            <button class="ghost" type="reset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <div>
+        <section class="panel output" id="output">
+          <h2>Match plan</h2>
+          <p class="empty">
+            Fill the brief and generate a plan. Keep the game on one screen and this coach
+            on another — never overlay or inject.
+          </p>
+        </section>
+        <section class="panel output" style="margin-top: 1.1rem">
+          <h2>Session log</h2>
+          <div id="session-log" class="log-list"></div>
+          <button type="button" class="ghost" id="clear-log">Clear log</button>
+        </section>
+      </div>
+    </main>
+
+    <script src="js/knowledge.js"></script>
+    <script src="js/planner.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
