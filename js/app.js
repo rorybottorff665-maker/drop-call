@@ -268,6 +268,7 @@
   const BASE_LINK = "https://www.youtube.com/watch?v=eDXHxdwg_24";
   const BLOCKED_VIDEO = "TQqZHknXohI";
   let ytPlayer = null;
+  let ytReady = false;
   let localUrl = "";
   let showing = "youtube";
   let pendingId = "";
@@ -335,18 +336,37 @@
     }
   }
 
+  function markPlaying(id) {
+    const watch = document.getElementById("watch");
+    if (watch && id) watch.dataset.playing = id;
+  }
+
+  function playingId() {
+    try {
+      const data = ytPlayer && ytPlayer.getVideoData && ytPlayer.getVideoData();
+      return (data && data.video_id) || "";
+    } catch {
+      return "";
+    }
+  }
+
   function showYoutube(id) {
     hideLocal();
     showing = "youtube";
+    pendingId = id;
     const frame = document.getElementById("guide-frame");
     if (frame) frame.hidden = false;
-    if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+    if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
       ytPlayer.loadVideoById(id);
-      pendingId = "";
+      markPlaying(id);
+      window.setTimeout(() => {
+        const watch = document.getElementById("watch");
+        if (watch) watch.dataset.confirmed = playingId();
+      }, 600);
       return;
     }
-    pendingId = id;
     if (frame) frame.src = embedSrc(id);
+    markPlaying(id);
   }
 
   function playLocal(file) {
@@ -391,10 +411,11 @@
     ytPlayer = new window.YT.Player("guide-frame", {
       events: {
         onReady: () => {
-          if (!pendingId) return;
+          ytReady = true;
+          if (!pendingId || showing !== "youtube" || !ytPlayer.loadVideoById) return;
           const id = pendingId;
-          pendingId = "";
-          if (showing === "youtube" && ytPlayer.loadVideoById) ytPlayer.loadVideoById(id);
+          ytPlayer.loadVideoById(id);
+          markPlaying(id);
         },
       },
     });
