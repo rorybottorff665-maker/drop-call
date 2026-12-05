@@ -50,12 +50,10 @@ Click **Tell me what to do** again when the district, hunt, plates, or timer cha
 Use this between deployments, not while you are shooting.
 
 - **What happened?** is one sentence. Press **Remember this**.
-- Under **YouTube, a finished recording, or a longer story**:
-  - Paste a **YouTube link** to a video you already finished. The page asks YouTube for the title only (`oembed`). It does not download the video. If the title does not come back, type one line and save the link anyway.
-  - **My gameplay video** picks a finished recording on this PC. Type one line about what to learn. The page saves the file name and that line. It does not open, play, or send the video. The file is not put in the project folder unless you copy it there yourself.
-  - A longer story, or a `.txt`, `.srt`, or `.vtt` caption file, is saved as notes. Do not point this at a live stream.
+- Under **A longer story**, write more after the match, or choose a `.txt`, `.srt`, or `.vtt` file. Do not point this at a live stream.
+- Use **Watch the guide** for a finished YouTube video or a recording you already made. The player is how the coach learns from a video: your moments, not a copied transcript.
 
-Record with your own recorder if you want a film of the raid. Bring the link or the file here after you leave the match.
+Record with your own recorder if you want a film of the raid. Bring the link or the file here after you leave the match. The recording stays on this PC.
 
 ## Teach it
 

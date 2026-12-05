@@ -357,7 +357,7 @@
     } catch {
       /* player not ready */
     }
-    hideLocal();
+    if (localUrl) URL.revokeObjectURL(localUrl);
     localUrl = URL.createObjectURL(file);
     if (frame) frame.hidden = true;
     video.hidden = false;

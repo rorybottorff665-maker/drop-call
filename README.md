@@ -4,7 +4,7 @@ A browser coach for **Call of Duty: Modern Warfare 4** DMZ on **Hajin**. You typ
 
 The advice is a baseline from public Hajin notes. Seasons change payouts, spawns, and bosses.
 
-This page does not install the game, attach to it, read its memory, overlay it, or watch the screen. It does not download videos or read a recording you pick. Install and launch Modern Warfare 4 from Battle.net. Keep this page on a second screen.
+This page does not install the game, attach to it, read its memory, overlay it, or watch the screen. It can play a YouTube guide in the page and a finished video you pick on this PC. It does not download YouTube files or upload your recording. Install and launch Modern Warfare 4 from Battle.net. Keep this page on a second screen.
 
 ## Run
 
